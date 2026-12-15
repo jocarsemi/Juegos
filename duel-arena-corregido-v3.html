@@ -1,0 +1,3493 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DUEL ARENA — Plataforma Arcade 1 VS 1</title>
+<style>
+  :root {
+    --bg-dark: #070812;
+    --bg-panel: #0e1124;
+    --bg-card: #141936;
+    --p1-color: #00f3ff;
+    --p1-glow: rgba(0, 243, 255, 0.45);
+    --p2-color: #ff0055;
+    --p2-glow: rgba(255, 0, 85, 0.45);
+    --neon-green: #00ff88;
+    --neon-yellow: #ffe600;
+    --neon-purple: #b829ff;
+    --text-main: #f0f4ff;
+    --text-muted: #8b95c9;
+    --border-neon: rgba(0, 243, 255, 0.28);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+  }
+
+  input {
+    user-select: text;
+  }
+
+  body {
+    background-color: var(--bg-dark);
+    background-image:
+      radial-gradient(circle at 15% 15%, rgba(0, 243, 255, 0.08) 0%, transparent 40%),
+      radial-gradient(circle at 85% 85%, rgba(255, 0, 85, 0.08) 0%, transparent 40%),
+      linear-gradient(rgba(18, 22, 50, 0.35) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(18, 22, 50, 0.35) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    color: var(--text-main);
+    font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Tipografía Arcade */
+  .arcade-font {
+    font-family: 'Courier New', Courier, monospace;
+    font-weight: 900;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* Cabecera */
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 24px;
+    background: rgba(10, 12, 28, 0.92);
+    border-bottom: 2px solid var(--border-neon);
+    box-shadow: 0 4px 25px rgba(0, 0, 0, 0.6);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+  }
+
+  .brand-title {
+    font-size: 1.7rem;
+    background: linear-gradient(90deg, var(--p1-color), #fff, var(--p2-color));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 18px rgba(0, 243, 255, 0.3);
+  }
+
+  .brand-sub {
+    font-size: 0.78rem;
+    color: var(--neon-yellow);
+    letter-spacing: 1px;
+  }
+
+  .nav-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  /* Botones Arcade */
+  .btn {
+    border: 2px solid var(--p1-color);
+    background: rgba(0, 243, 255, 0.1);
+    color: #fff;
+    padding: 9px 16px;
+    border-radius: 8px;
+    font-weight: 800;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn:hover {
+    background: var(--p1-color);
+    color: #050711;
+    box-shadow: 0 0 18px var(--p1-glow);
+    transform: translateY(-2px);
+  }
+
+  .btn:active {
+    transform: translateY(0);
+  }
+
+  .btn-p2 {
+    border-color: var(--p2-color);
+    background: rgba(255, 0, 85, 0.12);
+  }
+  .btn-p2:hover {
+    background: var(--p2-color);
+    color: #fff;
+    box-shadow: 0 0 18px var(--p2-glow);
+  }
+
+  .btn-green {
+    border-color: var(--neon-green);
+    background: rgba(0, 255, 136, 0.14);
+  }
+  .btn-green:hover {
+    background: var(--neon-green);
+    color: #050711;
+    box-shadow: 0 0 18px rgba(0, 255, 136, 0.5);
+  }
+
+  .btn-yellow {
+    border-color: var(--neon-yellow);
+    background: rgba(255, 230, 0, 0.12);
+  }
+  .btn-yellow:hover {
+    background: var(--neon-yellow);
+    color: #050711;
+    box-shadow: 0 0 18px rgba(255, 230, 0, 0.5);
+  }
+
+  .btn-play-hero {
+    font-size: 1.25rem;
+    padding: 14px 34px;
+    border-width: 3px;
+    border-color: var(--neon-green);
+    background: linear-gradient(135deg, rgba(0, 255, 136, 0.25), rgba(0, 243, 255, 0.25));
+    box-shadow: 0 0 24px rgba(0, 255, 136, 0.35);
+  }
+
+  /* Contenedor principal */
+  main {
+    flex: 1;
+    max-width: 1320px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  .screen {
+    display: none;
+    animation: fadeIn 0.28s ease-out;
+  }
+  .screen.active {
+    display: block;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* HERO / CONFIGURACIÓN INICIAL */
+  .hero-banner {
+    background: linear-gradient(135deg, rgba(14, 17, 36, 0.96), rgba(24, 14, 42, 0.96));
+    border: 2px solid var(--border-neon);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.55);
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 24px;
+    align-items: center;
+  }
+
+  @media (max-width: 920px) {
+    .hero-banner { grid-template-columns: 1fr; }
+  }
+
+  .hero-logo-box {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .hero-main-title {
+    font-size: 3rem;
+    line-height: 1;
+    background: linear-gradient(90deg, var(--p1-color), #ffffff 50%, var(--p2-color));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 14px rgba(0, 243, 255, 0.35));
+  }
+
+  .hero-tagline {
+    font-size: 1.15rem;
+    color: var(--neon-yellow);
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  .players-setup {
+    background: rgba(7, 8, 18, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .players-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 12px;
+    align-items: start;
+  }
+
+  .player-input-box {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .player-input-box label {
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+  }
+
+  .p1-label { color: var(--p1-color); }
+  .p2-label { color: var(--p2-color); }
+
+  .player-input {
+    background: #0d1022;
+    border: 2px solid var(--p1-color);
+    color: #fff;
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    outline: none;
+    width: 100%;
+  }
+  .player-input.p2 {
+    border-color: var(--p2-color);
+  }
+  .player-input.email-input {
+    font-size: 0.82rem;
+    padding: 7px 10px;
+    border-width: 1.5px;
+    border-style: dashed;
+    background: #090c1a;
+  }
+  .player-input:focus {
+    box-shadow: 0 0 14px var(--p1-glow);
+  }
+  .player-input.p2:focus {
+    box-shadow: 0 0 14px var(--p2-glow);
+  }
+
+  .account-pill {
+    font-size: 0.72rem;
+    padding: 4px 8px;
+    border-radius: 5px;
+    background: rgba(0, 255, 136, 0.12);
+    border: 1px solid rgba(0, 255, 136, 0.4);
+    color: var(--neon-green);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .account-pill.unlinked {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.15);
+    color: var(--text-muted);
+  }
+
+  .vs-badge {
+    font-size: 1.4rem;
+    font-weight: 900;
+    color: var(--neon-yellow);
+    text-shadow: 0 0 10px rgba(255, 230, 0, 0.6);
+    padding-top: 28px;
+  }
+
+  .difficulty-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .diff-buttons {
+    display: flex;
+    gap: 8px;
+  }
+
+  .diff-btn {
+    padding: 7px 14px;
+    border-radius: 6px;
+    border: 2px solid #353c6e;
+    background: #10142c;
+    color: var(--text-muted);
+    font-weight: 800;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .diff-btn.active[data-diff="facil"] {
+    border-color: var(--neon-green);
+    color: #050711;
+    background: var(--neon-green);
+    box-shadow: 0 0 12px rgba(0, 255, 136, 0.5);
+  }
+  .diff-btn.active[data-diff="normal"] {
+    border-color: var(--neon-yellow);
+    color: #050711;
+    background: var(--neon-yellow);
+    box-shadow: 0 0 12px rgba(255, 230, 0, 0.5);
+  }
+  .diff-btn.active[data-diff="dificil"] {
+    border-color: var(--p2-color);
+    color: #fff;
+    background: var(--p2-color);
+    box-shadow: 0 0 12px var(--p2-glow);
+  }
+
+  /* GRID DE MINIJUEGOS */
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-size: 1.35rem;
+    color: var(--p1-color);
+    letter-spacing: 1.5px;
+  }
+
+  .games-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  @media (max-width: 1000px) {
+    .games-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .games-grid { grid-template-columns: 1fr; }
+  }
+
+  .game-card {
+    background: var(--bg-card);
+    border: 2px solid rgba(0, 243, 255, 0.22);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .game-card:hover {
+    transform: translateY(-6px);
+    border-color: var(--p1-color);
+    box-shadow: 0 12px 30px rgba(0, 243, 255, 0.22);
+  }
+
+  .game-art-banner {
+    width: 100%;
+    height: 145px;
+    background: #090b18;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.08);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .game-art-banner svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .game-badge-num {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: rgba(7, 8, 18, 0.85);
+    border: 1px solid var(--neon-yellow);
+    color: var(--neon-yellow);
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 900;
+  }
+
+  .game-card-body {
+    padding: 16px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .game-card-title {
+    font-size: 1.15rem;
+    font-weight: 900;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+
+  .game-card-desc {
+    font-size: 0.86rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+
+  .game-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .controls-pill {
+    font-size: 0.72rem;
+    color: var(--neon-green);
+    background: rgba(0, 255, 136, 0.1);
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-weight: 700;
+  }
+
+  /* ARENA DE JUEGO */
+  .arena-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg-panel);
+    border: 2px solid var(--border-neon);
+    border-radius: 12px;
+    padding: 12px 20px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .arena-scoreboard {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .score-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 14px;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid var(--p1-color);
+  }
+  .score-box.p2 {
+    border-color: var(--p2-color);
+  }
+
+  .score-val {
+    font-size: 1.5rem;
+    font-weight: 900;
+    font-family: 'Courier New', monospace;
+  }
+
+  .arena-stage {
+    position: relative;
+    background: #060711;
+    border: 3px solid var(--p1-color);
+    border-radius: 14px;
+    box-shadow: 0 0 35px rgba(0, 243, 255, 0.18);
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 540px;
+  }
+
+  canvas#gameCanvas {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    background: #070915;
+  }
+
+  /* Overlays dentro de la Arena */
+  .arena-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(6, 8, 20, 0.92);
+    backdrop-filter: blur(5px);
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 28px;
+    z-index: 20;
+  }
+  .arena-overlay.active {
+    display: flex;
+  }
+
+  .overlay-title {
+    font-size: 2.3rem;
+    margin-bottom: 10px;
+    color: var(--neon-yellow);
+    text-shadow: 0 0 18px rgba(255, 230, 0, 0.5);
+  }
+
+  .instructions-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    max-width: 720px;
+    width: 100%;
+    margin: 18px 0;
+    text-align: left;
+  }
+
+  .inst-card {
+    background: var(--bg-card);
+    border: 2px solid var(--p1-color);
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .inst-card.p2 {
+    border-color: var(--p2-color);
+  }
+
+  .key-cap {
+    display: inline-block;
+    background: #1d244d;
+    border: 1px solid #6372c7;
+    border-bottom-width: 3px;
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 5px;
+    font-family: monospace;
+    font-weight: 900;
+    font-size: 0.85rem;
+    margin: 2px;
+  }
+
+  .countdown-num {
+    font-size: 6rem;
+    font-weight: 900;
+    color: var(--neon-green);
+    text-shadow: 0 0 35px rgba(0, 255, 136, 0.8);
+    animation: pulseScale 0.6s ease;
+  }
+
+  @keyframes pulseScale {
+    0% { transform: scale(0.4); opacity: 0; }
+    60% { transform: scale(1.15); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  /* DUELO DE CEREBROS (UI DOM dentro de Arena) */
+  #quizContainer {
+    display: none;
+    width: 100%;
+    height: 100%;
+    min-height: 540px;
+    padding: 20px;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  #quizContainer.active {
+    display: flex;
+  }
+
+  .race-track {
+    background: #0c1026;
+    border: 2px solid #28326b;
+    border-radius: 12px;
+    padding: 14px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .race-lane {
+    position: relative;
+    height: 36px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    border: 1px dashed rgba(255, 255, 255, 0.15);
+  }
+
+  .racer-token {
+    position: absolute;
+    left: 2%;
+    transition: left 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    font-size: 1.1rem;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #070812;
+    padding: 3px 10px;
+    border-radius: 20px;
+    border: 2px solid var(--p1-color);
+    box-shadow: 0 0 12px var(--p1-glow);
+  }
+  .racer-token.p2 {
+    border-color: var(--p2-color);
+    box-shadow: 0 0 12px var(--p2-glow);
+  }
+
+  .finish-flag {
+    position: absolute;
+    right: 12px;
+    font-size: 1.3rem;
+  }
+
+  .quiz-question-box {
+    background: linear-gradient(135deg, #131838, #1c1338);
+    border: 2px solid var(--neon-yellow);
+    border-radius: 14px;
+    padding: 20px;
+    text-align: center;
+  }
+
+  .quiz-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    color: var(--neon-yellow);
+    margin-bottom: 10px;
+    font-weight: 800;
+  }
+
+  .quiz-q-text {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.35;
+  }
+
+  .quiz-buzz-banner {
+    padding: 10px;
+    border-radius: 8px;
+    font-weight: 900;
+    text-align: center;
+    font-size: 1.05rem;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+  }
+
+  .quiz-options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .quiz-opt-btn {
+    background: #101530;
+    border: 2px solid #3c488a;
+    color: #fff;
+    padding: 14px 16px;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    transition: 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .quiz-opt-btn:hover:not(:disabled) {
+    border-color: var(--neon-yellow);
+    background: #1b224a;
+  }
+  .quiz-opt-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .quiz-opt-btn.correct {
+    background: rgba(0, 255, 136, 0.25);
+    border-color: var(--neon-green);
+    color: var(--neon-green);
+  }
+  .quiz-opt-btn.wrong {
+    background: rgba(255, 0, 85, 0.25);
+    border-color: var(--p2-color);
+    color: #ff6b9d;
+  }
+
+  /* TABLAS DE CLASIFICACIÓN, ESTADÍSTICAS Y TORNEO */
+  .panel-card {
+    background: var(--bg-panel);
+    border: 2px solid var(--border-neon);
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 20px;
+  }
+
+  table.arcade-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 14px;
+  }
+
+  table.arcade-table th, table.arcade-table td {
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  table.arcade-table th {
+    color: var(--neon-yellow);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    background: rgba(0, 0, 0, 0.3);
+  }
+
+  table.arcade-table tr:hover td {
+    background: rgba(0, 243, 255, 0.06);
+  }
+
+  .badges-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 14px;
+    margin-top: 14px;
+  }
+
+  .badge-item {
+    background: var(--bg-card);
+    border: 2px solid #2b3363;
+    border-radius: 10px;
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    opacity: 0.45;
+    transition: 0.2s;
+  }
+
+  .badge-item.unlocked {
+    opacity: 1;
+    border-color: var(--neon-yellow);
+    box-shadow: 0 0 15px rgba(255, 230, 0, 0.2);
+  }
+
+  .badge-icon {
+    font-size: 1.8rem;
+  }
+
+  /* TORNEO DEL AULA */
+  .tournament-bracket {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+  }
+
+  .match-card {
+    background: var(--bg-card);
+    border: 2px solid var(--p1-color);
+    border-radius: 10px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .match-card.done {
+    border-color: var(--neon-green);
+    opacity: 0.85;
+  }
+
+  /* MODAL VINCULACIÓN CUENTA INSTITUTO */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 6, 16, 0.88);
+    backdrop-filter: blur(6px);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+    padding: 20px;
+  }
+  .modal-backdrop.active {
+    display: flex;
+  }
+  .modal-box {
+    background: var(--bg-panel);
+    border: 2px solid var(--neon-green);
+    border-radius: 16px;
+    max-width: 580px;
+    width: 100%;
+    padding: 24px;
+    box-shadow: 0 0 40px rgba(0, 255, 136, 0.25);
+  }
+  .backup-textarea {
+    width: 100%;
+    height: 85px;
+    background: #070812;
+    border: 1px solid #3c488a;
+    color: var(--neon-green);
+    font-family: monospace;
+    font-size: 0.78rem;
+    padding: 10px;
+    border-radius: 8px;
+    resize: none;
+    user-select: all;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand" onclick="App.showScreen('menu')">
+    <svg width="42" height="42" viewBox="0 0 64 64" fill="none">
+      <rect x="4" y="4" width="56" height="56" rx="14" fill="#0d1128" stroke="#00f3ff" stroke-width="3"></rect>
+      <path d="M18 44L28 20L36 36L46 20" stroke="#ff0055" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"></path>
+      <circle cx="20" cy="22" r="4" fill="#00f3ff"></circle>
+      <circle cx="44" cy="42" r="4" fill="#ffe600"></circle>
+    </svg>
+    <div>
+      <div class="brand-title arcade-font">DUEL ARENA</div>
+      <div class="brand-sub">Seis juegos. Dos jugadores. Un solo campeón</div>
+    </div>
+  </div>
+
+  <div class="nav-actions">
+    <button class="btn" onclick="App.showScreen('menu')">🎮 Juegos</button>
+    <button class="btn btn-yellow" onclick="App.showScreen('leaderboard')">🏆 Clasificación</button>
+    <button class="btn btn-green" onclick="App.showScreen('stats')">📊 Estadísticas</button>
+    <button class="btn btn-p2" onclick="App.showScreen('tournament')">🎓 Torneo</button>
+    <button class="btn btn-green" onclick="AccountManager.openModal()">🏫 Cuenta Instituto</button>
+    <button class="btn" id="btnSoundToggle" onclick="SoundFX.toggle()">🔊 Sonido: ON</button>
+  </div>
+</header>
+
+<main>
+  <!-- PANTALLA 1: MENÚ PRINCIPAL -->
+  <section id="screen-menu" class="screen active">
+    <div class="hero-banner">
+      <div class="hero-logo-box">
+        <div style="display:flex; align-items:center; gap:16px;">
+          <svg width="76" height="76" viewBox="0 0 100 100">
+            <defs>
+              <linearGradient id="gNeon" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#00f3ff"></stop>
+                <stop offset="100%" stop-color="#ff0055"></stop>
+              </linearGradient>
+            </defs>
+            <polygon points="50,4 94,28 94,72 50,96 6,72 6,28" fill="#0b0e20" stroke="url(#gNeon)" stroke-width="5"></polygon>
+            <path d="M28 38 H44 L50 50 L44 62 H28 Z" fill="#00f3ff" opacity="0.85"></path>
+            <path d="M72 38 H56 L50 50 L56 62 H72 Z" fill="#ff0055" opacity="0.85"></path>
+            <text x="50" y="55" text-anchor="middle" fill="#ffe600" font-family="monospace" font-weight="900" font-size="18">1V1</text>
+          </svg>
+          <div>
+            <h1 class="hero-main-title arcade-font">DUEL ARENA</h1>
+            <p class="hero-tagline">«Seis juegos. Dos jugadores. Un solo campeón»</p>
+          </div>
+        </div>
+        <p style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.5;">
+          Plataforma arcade multijugador local para el aula. Vincula 
+vuestro correo del instituto para guardar vuestros puntos, logros y 
+estadísticas en cualquier sesión.
+        </p>
+        <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:4px;">
+          <button class="btn btn-play-hero arcade-font" onclick="App.quickRandomGame()">⚡ ¡JUGAR DUELO ALEATORIO!</button>
+        </div>
+      </div>
+
+      <div class="players-setup">
+        <div class="players-row">
+          <div class="player-input-box">
+            <label class="p1-label">🔵 JUGADOR 1 (WASD + Q / ESPACIO)</label>
+            <input type="text" id="inputP1" class="player-input" value="Jugador 1" maxlength="18" placeholder="Nombre J1" oninput="AccountManager.syncInputs()">
+            <input type="email" id="emailP1" class="player-input email-input" placeholder="alumno1@instituto.edu.es" onchange="AccountManager.linkEmail(1, this.value)">
+            <div id="statusP1" class="account-pill unlinked"><span>🔓 Sin correo vinculado</span></div>
+          </div>
+
+          <div class="vs-badge arcade-font">VS</div>
+
+          <div class="player-input-box">
+            <label class="p2-label">🔴 JUGADOR 2 (FLECHAS + ENTER / CTRL DER.)</label>
+            <input type="text" id="inputP2" class="player-input p2" value="Jugador 2" maxlength="18" placeholder="Nombre J2" oninput="AccountManager.syncInputs()">
+            <input type="email" id="emailP2" class="player-input p2 email-input" placeholder="alumno2@instituto.edu.es" onchange="AccountManager.linkEmail(2, this.value)">
+            <div id="statusP2" class="account-pill unlinked"><span>🔓 Sin correo vinculado</span></div>
+          </div>
+        </div>
+
+        <div class="difficulty-bar">
+          <span style="font-weight:800; font-size:0.85rem; color:var(--text-muted);">⚙️ DIFICULTAD DE LA ARENA:</span>
+          <div class="diff-buttons">
+            <button class="diff-btn" data-diff="facil" onclick="App.setDifficulty('facil')">FÁCIL</button>
+            <button class="diff-btn active" data-diff="normal" onclick="App.setDifficulty('normal')">NORMAL</button>
+            <button class="diff-btn" data-diff="dificil" onclick="App.setDifficulty('dificil')">DIFÍCIL</button>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div id="diffDescription" style="font-size:0.8rem; color:var(--neon-yellow);">
+            Modo Normal: Velocidad estándar, obstáculos equilibrados y reglas clásicas.
+          </div>
+          <button class="btn btn-green" style="padding:5px 10px; font-size:0.74rem;" onclick="AccountManager.openModal()">💾 Exportar / Recuperar Progreso</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-header">
+      <h2 class="section-title arcade-font">🕹️ SELECCIONA UN MINIJUEGO</h2>
+      <span style="font-size:0.85rem; color:var(--text-muted);">Pulsa cualquier tarjeta para iniciar el combate</span>
+    </div>
+
+    <div class="games-grid">
+      <!-- JUEGO 1: ESTELAS DE LUZ -->
+      <div class="game-card" onclick="App.launchGame('tron')">
+        <div class="game-art-banner">
+          <span class="game-badge-num">JUEGO 01</span>
+          <svg viewBox="0 0 320 145">
+            <rect width="320" height="145" fill="#060814"></rect>
+            <g stroke="#121a3a" stroke-width="1">
+              <line x1="0" y1="36" x2="320" y2="36"></line><line x1="0" y1="72" x2="320" y2="72"></line><line x1="0" y1="108" x2="320" y2="108"></line>
+              <line x1="64" y1="0" x2="64" y2="145"></line><line x1="128" y1="0" x2="128" y2="145"></line><line x1="192" y1="0" x2="192" y2="145"></line><line x1="256" y1="0" x2="256" y2="145"></line>
+            </g>
+            <polyline points="20,110 95,110 95,45 170,45 170,85" fill="none" stroke="#00f3ff" stroke-width="6" stroke-linecap="round"></polyline>
+            <rect x="163" y="78" width="14" height="14" rx="3" fill="#ffffff" stroke="#00f3ff" stroke-width="3"></rect>
+            <polyline points="300,35 225,35 225,100 135,100" fill="none" stroke="#ff0055" stroke-width="6" stroke-linecap="round"></polyline>
+            <rect x="128" y="93" width="14" height="14" rx="3" fill="#ffffff" stroke="#ff0055" stroke-width="3"></rect>
+          </svg>
+        </div>
+        <div class="game-card-body">
+          <div>
+            <div class="game-card-title">1. ESTELAS DE LUZ</div>
+            <div class="game-card-desc">Motos futuristas a toda velocidad. Deja un muro de luz permanente y encierra a tu rival sin chocar.</div>
+          </div>
+          <div class="game-card-footer">
+            <span class="controls-pill">J1: WASD | J2: FLECHAS</span>
+            <button class="btn" style="padding:5px 12px; font-size:0.75rem;">JUGAR ▶</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- JUEGO 2: CONQUISTA DEL TERRITORIO -->
+      <div class="game-card" onclick="App.launchGame('territory')">
+        <div class="game-art-banner">
+          <span class="game-badge-num">JUEGO 02</span>
+          <svg viewBox="0 0 320 145">
+            <rect width="320" height="145" fill="#080b1c"></rect>
+            <rect x="30" y="20" width="32" height="32" fill="#00f3ff" opacity="0.75" rx="4"></rect>
+            <rect x="66" y="20" width="32" height="32" fill="#00f3ff" opacity="0.75" rx="4"></rect>
+            <rect x="30" y="56" width="32" height="32" fill="#00f3ff" opacity="0.75" rx="4"></rect>
+            <rect x="66" y="56" width="32" height="32" fill="#00f3ff" opacity="0.95" rx="4" stroke="#fff" stroke-width="2"></rect>
+            <rect x="186" y="56" width="32" height="32" fill="#ff0055" opacity="0.75" rx="4"></rect>
+            <rect x="222" y="56" width="32" height="32" fill="#ff0055" opacity="0.95" rx="4" stroke="#fff" stroke-width="2"></rect>
+            <rect x="222" y="92" width="32" height="32" fill="#ff0055" opacity="0.75" rx="4"></rect>
+            <rect x="258" y="92" width="32" height="32" fill="#ff0055" opacity="0.75" rx="4"></rect>
+            <circle cx="156" cy="72" r="14" fill="#ffe600"></circle>
+            <text x="156" y="77" text-anchor="middle" fill="#070812" font-weight="900" font-size="14">⚡</text>
+          </svg>
+        </div>
+        <div class="game-card-body">
+          <div>
+            <div class="game-card-title">2. CONQUISTA DEL TERRITORIO</div>
+            <div class="game-card-desc">Pinta el mayor porcentaje del tablero en 60 segundos usando bombas, superpintura, escudos y velocidad.</div>
+          </div>
+          <div class="game-card-footer">
+            <span class="controls-pill">J1: WASD | J2: FLECHAS</span>
+            <button class="btn" style="padding:5px 12px; font-size:0.75rem;">JUGAR ▶</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- JUEGO 3: TANQUES CON REBOTE -->
+      <div class="game-card" onclick="App.launchGame('tanks')">
+        <div class="game-art-banner">
+          <span class="game-badge-num">JUEGO 03</span>
+          <svg viewBox="0 0 320 145">
+            <rect width="320" height="145" fill="#090c1e"></rect>
+            <rect x="145" y="18" width="24" height="55" fill="#3a4685" rx="4"></rect>
+            <rect x="145" y="90" width="24" height="40" fill="#b829ff" rx="4"></rect>
+            <rect x="42" y="55" width="30" height="24" rx="5" fill="#00f3ff"></rect>
+            <rect x="68" y="64" width="16" height="6" fill="#fff"></rect>
+            <polyline points="86,67 142,25 235,68" fill="none" stroke="#ffe600" stroke-width="2.5" stroke-dasharray="6,4"></polyline>
+            <circle cx="235" cy="68" r="5" fill="#ffe600"></circle>
+            <rect x="245" y="56" width="30" height="24" rx="5" fill="#ff0055"></rect>
+            <rect x="233" y="65" width="16" height="6" fill="#fff"></rect>
+          </svg>
+        </div>
+        <div class="game-card-body">
+          <div>
+            <div class="game-card-title">3. TANQUES CON REBOTE</div>
+            <div class="game-card-desc">Laberinto aleatorio con muros destructibles. Calcula los rebotes de tus disparos sin darte a ti mismo.</div>
+          </div>
+          <div class="game-card-footer">
+            <span class="controls-pill">J1: WASD+ESP | J2: FLECHAS+ENT</span>
+            <button class="btn" style="padding:5px 12px; font-size:0.75rem;">JUGAR ▶</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- JUEGO 4: HOCKEY DE MESA -->
+      <div class="game-card" onclick="App.launchGame('hockey')">
+        <div class="game-art-banner">
+          <span class="game-badge-num">JUEGO 04</span>
+          <svg viewBox="0 0 320 145">
+            <rect width="320" height="145" fill="#071024"></rect>
+            <line x1="160" y1="0" x2="160" y2="145" stroke="#1e3566" stroke-width="3" stroke-dasharray="8,6"></line>
+            <circle cx="160" cy="72" r="28" fill="none" stroke="#1e3566" stroke-width="3"></circle>
+            <rect x="0" y="42" width="8" height="60" fill="#00f3ff"></rect>
+            <rect x="312" y="42" width="8" height="60" fill="#ff0055"></rect>
+            <circle cx="65" cy="72" r="18" fill="#00f3ff" stroke="#fff" stroke-width="3"></circle>
+            <circle cx="255" cy="62" r="18" fill="#ff0055" stroke="#fff" stroke-width="3"></circle>
+            <circle cx="172" cy="84" r="10" fill="#ffe600" stroke="#fff" stroke-width="2"></circle>
+          </svg>
+        </div>
+        <div class="game-card-body">
+          <div>
+            <div class="game-card-title">4. HOCKEY DE MESA</div>
+            <div class="game-card-desc">Air Hockey frenético con disco acelerado y obstáculos móviles en el centro. ¡El primero en marcar 5 goles gana!</div>
+          </div>
+          <div class="game-card-footer">
+            <span class="controls-pill">J1: WASD | J2: FLECHAS</span>
+            <button class="btn" style="padding:5px 12px; font-size:0.75rem;">JUGAR ▶</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- JUEGO 5: SUMO -->
+      <div class="game-card" onclick="App.launchGame('sumo')">
+        <div class="game-art-banner">
+          <span class="game-badge-num">JUEGO 05</span>
+          <svg viewBox="0 0 320 145">
+            <rect width="320" height="145" fill="#0a0718"></rect>
+            <circle cx="160" cy="72" r="58" fill="#171d42" stroke="#00ff88" stroke-width="4"></circle>
+            <circle cx="160" cy="72" r="44" fill="none" stroke="#ffe600" stroke-width="1.5" stroke-dasharray="5,5"></circle>
+            <circle cx="136" cy="72" r="18" fill="#00f3ff" stroke="#fff" stroke-width="2.5"></circle>
+            <circle cx="182" cy="72" r="18" fill="#ff0055" stroke="#fff" stroke-width="2.5"></circle>
+            <path d="M153 62 L165 72 L153 82" fill="none" stroke="#ffe600" stroke-width="3"></path>
+          </svg>
+        </div>
+        <div class="game-card-body">
+          <div>
+            <div class="game-card-title">5. SUMO ARENA</div>
+            <div class="game-card-desc">Empuja a tu rival fuera del tatami circular mientras la plataforma se encoge. ¡Usa tu embestida con estrategia!</div>
+          </div>
+          <div class="game-card-footer">
+            <span class="controls-pill">J1: WASD+ESP | J2: FLECHAS+ENT</span>
+            <button class="btn" style="padding:5px 12px; font-size:0.75rem;">JUGAR ▶</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- JUEGO 6: DUELO DE CEREBROS -->
+      <div class="game-card" onclick="App.launchGame('quiz')">
+        <div class="game-art-banner">
+          <span class="game-badge-num">JUEGO 06</span>
+          <svg viewBox="0 0 320 145">
+            <rect width="320" height="145" fill="#0c0821"></rect>
+            <rect x="24" y="26" width="272" height="22" rx="11" fill="#18204a"></rect>
+            <circle cx="150" cy="37" r="9" fill="#00f3ff"></circle>
+            <rect x="24" y="58" width="272" height="22" rx="11" fill="#18204a"></rect>
+            <circle cx="115" cy="69" r="9" fill="#ff0055"></circle>
+            <text x="282" y="42" font-size="14">🏁</text>
+            <text x="282" y="74" font-size="14">🏁</text>
+            <rect x="60" y="94" width="200" height="34" rx="8" fill="#1f1647" stroke="#ffe600" stroke-width="2"></rect>
+            <text x="160" y="116" text-anchor="middle" fill="#ffe600" font-family="monospace" font-weight="900" font-size="14">100+ RETOS TECH</text>
+          </svg>
+        </div>
+        <div class="game-card-body">
+          <div>
+            <div class="game-card-title">6. DUELO DE CEREBROS</div>
+            <div class="game-card-desc">Carrera de velocidad mental con más de 100 preguntas de cálculo, lógica, programación, redes y ciberseguridad.</div>
+          </div>
+          <div class="game-card-footer">
+            <span class="controls-pill">PULSADOR: [A] vs [L]</span>
+            <button class="btn" style="padding:5px 12px; font-size:0.75rem;">JUGAR ▶</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANTALLA 2: ARENA DE JUEGO -->
+  <section id="screen-arena" class="screen">
+    <div class="arena-topbar">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <button class="btn" onclick="App.exitToMenu()">⬅ Menú</button>
+        <h2 id="arenaGameTitle" class="arcade-font" style="color:var(--neon-yellow); font-size:1.25rem;">JUEGO</h2>
+      </div>
+
+      <div class="arena-scoreboard">
+        <div class="score-box">
+          <span id="hudP1Name" style="color:var(--p1-color); font-weight:800;">J1</span>
+          <span id="hudP1Score" class="score-val">0</span>
+        </div>
+        <div id="hudCenterInfo" class="arcade-font" style="color:var(--neon-green); font-size:1.1rem;">VS</div>
+        <div class="score-box p2">
+          <span id="hudP2Score" class="score-val">0</span>
+          <span id="hudP2Name" style="color:var(--p2-color); font-weight:800;">J2</span>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-yellow" id="btnPauseGame" onclick="GameManager.togglePause()">⏸ Pausa</button>
+        <button class="btn btn-green" onclick="GameManager.restartCurrentGame()">🔄 Reiniciar</button>
+      </div>
+    </div>
+
+    <div class="arena-stage" id="arenaStage">
+      <canvas id="gameCanvas" width="960" height="540"></canvas>
+
+      <!-- Contenedor especial para Duelo de Cerebros -->
+      <div id="quizContainer">
+        <div class="race-track">
+          <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:var(--text-muted);">
+            <span>META: 10 CASILLAS</span>
+            <span id="quizRoundInfo">PREGUNTA #1</span>
+          </div>
+          <div class="race-lane">
+            <div id="racerP1" class="racer-token" style="left: 2%;">🔵 <span id="racerP1Label">J1</span> (0/10)</div>
+            <span class="finish-flag">🏁</span>
+          </div>
+          <div class="race-lane">
+            <div id="racerP2" class="racer-token p2" style="left: 2%;">🔴 <span id="racerP2Label">J2</span> (0/10)</div>
+            <span class="finish-flag">🏁</span>
+          </div>
+        </div>
+
+        <div class="quiz-question-box">
+          <div class="quiz-meta">
+            <span id="quizCategory">CATEGORÍA</span>
+            <span id="quizTimer">TIEMPO: --</span>
+          </div>
+          <div id="quizQuestionText" class="quiz-q-text">Cargando pregunta...</div>
+        </div>
+
+        <div id="quizBuzzBanner" class="quiz-buzz-banner">
+          ¡Pulsa <span class="key-cap">A</span> (Jugador 1) o <span class="key-cap">L</span> (Jugador 2) para pedir turno!
+        </div>
+
+        <div class="quiz-options-grid" id="quizOptionsGrid">
+          <button class="quiz-opt-btn" id="qOpt0" onclick="QuizGame.selectOption(0)"></button>
+          <button class="quiz-opt-btn" id="qOpt1" onclick="QuizGame.selectOption(1)"></button>
+          <button class="quiz-opt-btn" id="qOpt2" onclick="QuizGame.selectOption(2)"></button>
+          <button class="quiz-opt-btn" id="qOpt3" onclick="QuizGame.selectOption(3)"></button>
+        </div>
+      </div>
+
+      <!-- OVERLAY 1: INSTRUCCIONES -->
+      <div id="overlay-instructions" class="arena-overlay active">
+        <h2 id="instTitle" class="overlay-title arcade-font">TÍTULO DEL JUEGO</h2>
+        <p id="instObjective" style="max-width:650px; font-size:1.05rem; color:#d7e0ff; line-height:1.5;"></p>
+        <div class="instructions-grid">
+          <div class="inst-card">
+            <div style="color:var(--p1-color); font-weight:900; margin-bottom:6px;">🔵 JUGADOR 1</div>
+            <div id="instP1Controls" style="font-size:0.9rem; line-height:1.6;"></div>
+          </div>
+          <div class="inst-card p2">
+            <div style="color:var(--p2-color); font-weight:900; margin-bottom:6px;">🔴 JUGADOR 2</div>
+            <div id="instP2Controls" style="font-size:0.9rem; line-height:1.6;"></div>
+          </div>
+        </div>
+        <button class="btn btn-play-hero arcade-font" onclick="GameManager.startCountdown()">🚀 ¡COMENZAR COMBATE!</button>
+      </div>
+
+      <!-- OVERLAY 2: CUENTA ATRÁS -->
+      <div id="overlay-countdown" class="arena-overlay">
+        <div id="countdownText" class="countdown-num arcade-font">3</div>
+      </div>
+
+      <!-- OVERLAY 3: PAUSA -->
+      <div id="overlay-pause" class="arena-overlay">
+        <h2 class="overlay-title arcade-font">⏸ JUEGO EN PAUSA</h2>
+        <p style="color:var(--text-muted); margin-bottom:20px;">Pulsa continuar para reanudar la partida en el aula.</p>
+        <div style="display:flex; gap:14px;">
+          <button class="btn btn-green" onclick="GameManager.togglePause()">▶ Continuar</button>
+          <button class="btn btn-yellow" onclick="GameManager.restartCurrentGame()">🔄 Reiniciar</button>
+          <button class="btn btn-p2" onclick="App.exitToMenu()">🏠 Salir al Menú</button>
+        </div>
+      </div>
+
+      <!-- OVERLAY 4: RESULTADOS FINALES -->
+      <div id="overlay-gameover" class="arena-overlay">
+        <div style="font-size:3.5rem; margin-bottom:6px;" id="winnerTrophy">🏆</div>
+        <h2 id="winnerTitle" class="overlay-title arcade-font">¡VICTORIA!</h2>
+        <p id="winnerSubtitle" style="font-size:1.15rem; color:#fff; margin-bottom:16px;"></p>
+        <div id="unlockedBadgesNotice" style="margin-bottom:16px; color:var(--neon-green); font-weight:800;"></div>
+        <div style="display:flex; gap:14px; flex-wrap:wrap; justify-content:center;">
+          <button class="btn btn-green" onclick="GameManager.restartCurrentGame()">🔁 Revancha</button>
+          <button class="btn btn-yellow" onclick="App.nextGame()">⏭ Siguiente Juego</button>
+          <button class="btn" onclick="App.exitToMenu()">🏠 Menú Principal</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANTALLA 3: CLASIFICACIÓN GENERAL -->
+  <section id="screen-leaderboard" class="screen">
+    <div class="panel-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h2 class="arcade-font" style="color:var(--neon-yellow); font-size:1.5rem;">🏆 CLASIFICACIÓN GENERAL DE DUEL ARENA</h2>
+          <p style="color:var(--text-muted); font-size:0.9rem;">Victoria: 3 pts | Empate: 1 pt | Derrota: 0 pts (Asociado al correo institucional y guardado local)</p>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-green" onclick="AccountManager.openModal()">💾 Exportar / Importar</button>
+          <button class="btn btn-p2" onclick="StatsManager.resetAll()">🗑️ Reiniciar Datos</button>
+        </div>
+      </div>
+
+      <table class="arcade-table">
+        <thead>
+          <tr>
+            <th>Pos</th>
+            <th>Jugador</th>
+            <th>Correo Instituto</th>
+            <th>Puntos</th>
+            <th>Partidas</th>
+            <th>Victorias</th>
+            <th>Empates</th>
+            <th>Derrotas</th>
+            <th>% Victorias</th>
+          </tr>
+        </thead>
+        <tbody id="leaderboardBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- PANTALLA 4: ESTADÍSTICAS E INSIGNIAS -->
+  <section id="screen-stats" class="screen">
+    <div class="panel-card">
+      <h2 class="arcade-font" style="color:var(--neon-green); font-size:1.5rem;">📊 ESTADÍSTICAS GLOBALES E INSIGNIAS</h2>
+      <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:16px;">Logros desbloqueados por los alumnos durante las sesiones en el aula.</p>
+      <div id="globalStatsSummary" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:14px; margin-bottom:22px;"></div>
+
+      <h3 class="arcade-font" style="color:var(--neon-yellow); font-size:1.15rem; margin-top:10px;">🎖️ INSIGNIAS DESBLOQUEABLES</h3>
+      <div class="badges-grid" id="badgesGrid"></div>
+    </div>
+  </section>
+
+  <!-- PANTALLA 5: TORNEO DEL AULA -->
+  <section id="screen-tournament" class="screen">
+    <div class="panel-card">
+      <h2 class="arcade-font" style="color:var(--p2-color); font-size:1.5rem;">🎓 TORNEO DEL AULA — MODO PROFESOR</h2>
+      <p style="color:var(--text-muted); font-size:0.92rem; margin-top:6px;">
+        Organiza una competición rápida entre 4 alumnos o parejas. 
+Introduce los nombres, genera los cruces y lanza cada duelo 
+directamente.
+      </p>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px; margin:18px 0;">
+        <input type="text" id="tPlayer1" class="player-input" placeholder="Participante 1" value="Equipo Alfa">
+        <input type="text" id="tPlayer2" class="player-input p2" placeholder="Participante 2" value="Equipo Beta">
+        <input type="text" id="tPlayer3" class="player-input" placeholder="Participante 3" value="Equipo Gamma">
+        <input type="text" id="tPlayer4" class="player-input p2" placeholder="Participante 4" value="Equipo Delta">
+      </div>
+
+      <button class="btn btn-green" onclick="TournamentManager.createBracket()">⚡ Generar Cuadro del Torneo</button>
+
+      <div id="tournamentContainer" class="tournament-bracket">
+      <div class="match-card ">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="arcade-font" style="color:var(--neon-yellow); font-size:0.9rem;">SEMIFINAL 1</span>
+          <span style="font-size:0.75rem; color:var(--neon-green);">🎮 Tanques con Rebote</span>
+        </div>
+        <div style="font-size:1rem; font-weight:800;">
+          <span style="color:var(--p1-color);">Equipo Alfa</span> <span style="color:var(--text-muted);">VS</span> <span style="color:var(--p2-color);">Equipo Beta</span>
+        </div>
+        <button class="btn" onclick="TournamentManager.playMatch(0)">⚔️ Disputar Duelo</button>
+      </div>
+    
+      <div class="match-card ">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="arcade-font" style="color:var(--neon-yellow); font-size:0.9rem;">SEMIFINAL 2</span>
+          <span style="font-size:0.75rem; color:var(--neon-green);">🎮 Tanques con Rebote</span>
+        </div>
+        <div style="font-size:1rem; font-weight:800;">
+          <span style="color:var(--p1-color);">Equipo Gamma</span> <span style="color:var(--text-muted);">VS</span> <span style="color:var(--p2-color);">Equipo Delta</span>
+        </div>
+        <button class="btn" onclick="TournamentManager.playMatch(1)">⚔️ Disputar Duelo</button>
+      </div>
+    
+      <div class="match-card ">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="arcade-font" style="color:var(--neon-yellow); font-size:0.9rem;">GRAN FINAL</span>
+          <span style="font-size:0.75rem; color:var(--neon-green);">🎮 Conquista del Territorio</span>
+        </div>
+        <div style="font-size:1rem; font-weight:800;">
+          <span style="color:var(--p1-color);">Ganador Semi 1</span> <span style="color:var(--text-muted);">VS</span> <span style="color:var(--p2-color);">Ganador Semi 2</span>
+        </div>
+        <button class="btn" onclick="TournamentManager.playMatch(2)">⚔️ Disputar Duelo</button>
+      </div>
+    </div>
+    </div>
+  </section>
+</main>
+
+<!-- MODAL: VINCULACIÓN DE CUENTA DEL INSTITUTO Y COPIA DE SEGURIDAD -->
+<div id="accountModal" class="modal-backdrop">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+      <h3 class="arcade-font" style="color:var(--neon-green); font-size:1.25rem;">🏫 CUENTA DEL INSTITUTO Y GUARDADO</h3>
+      <button class="btn btn-p2" style="padding:4px 10px;" onclick="AccountManager.closeModal()">✕</button>
+    </div>
+
+    <p style="font-size:0.88rem; color:#d7e0ff; line-height:1.45; margin-bottom:14px;">
+      Vincula tu correo del instituto para asociar todas tus victorias, 
+puntos e insignias. Además, como los ordenadores del aula pueden borrar 
+datos al reiniciar, puedes generar tu <strong>Código de Respaldo</strong> o descargar tu ficha para cargarla en cualquier otro PC.
+    </p>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px;">
+      <div class="inst-card">
+        <div style="color:var(--p1-color); font-weight:800; font-size:0.82rem; margin-bottom:6px;">🔵 JUGADOR 1</div>
+        <input type="email" id="modalEmailP1" class="player-input email-input" placeholder="nombre@ies-instituto.es">
+        <button class="btn" style="width:100%; margin-top:8px; justify-content:center; font-size:0.75rem;" onclick="AccountManager.linkFromModal(1)">Vincular Correo J1</button>
+      </div>
+      <div class="inst-card p2">
+        <div style="color:var(--p2-color); font-weight:800; font-size:0.82rem; margin-bottom:6px;">🔴 JUGADOR 2</div>
+        <input type="email" id="modalEmailP2" class="player-input p2 email-input" placeholder="nombre@ies-instituto.es">
+        <button class="btn btn-p2" style="width:100%; margin-top:8px; justify-content:center; font-size:0.75rem;" onclick="AccountManager.linkFromModal(2)">Vincular Correo J2</button>
+      </div>
+    </div>
+
+    <div style="border-top:1px solid rgba(255,255,255,0.12); padding-top:14px;">
+      <div style="font-size:0.82rem; font-weight:800; color:var(--neon-yellow); margin-bottom:6px;">
+        📋 CÓDIGO DE GUARDADO PORTÁTIL (Para llevártelo o guardarlo en tu correo/Drive):
+      </div>
+      <textarea id="backupCodeBox" class="backup-textarea" placeholder="Aquí aparecerá tu código de progreso o puedes pegar uno guardado anteriormente..."></textarea>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+        <button class="btn btn-yellow" style="font-size:0.76rem;" onclick="AccountManager.exportCode()">📤 Generar y Copiar Código</button>
+        <button class="btn btn-green" style="font-size:0.76rem;" onclick="AccountManager.importCode()">📥 Cargar Código Pegado</button>
+        <button class="btn" style="font-size:0.76rem;" onclick="AccountManager.downloadJSON()">💾 Descargar Archivo .JSON</button>
+      </div>
+      <div id="accountFeedback" style="font-size:0.82rem; color:var(--neon-green); margin-top:8px; font-weight:700;"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================================
+1. SISTEMA DE AUDIO ARCADE (Web Audio API - Sin archivos externos)
+   ============================================================================ */
+const SoundFX = (() => {
+  let ctx = null;
+  let enabled = true;
+
+  function init() {
+    if (!ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) ctx = new AudioCtx();
+    }
+    if (ctx && ctx.state === 'suspended') ctx.resume();
+  }
+
+  function playTone(freq, type = 'square', duration = 0.12, vol = 0.12, slideTo = null) {
+    if (!enabled) return;
+    init();
+    if (!ctx) return;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, ctx.currentTime);
+    if (slideTo) {
+      osc.frequency.exponentialRampToValueAtTime(slideTo, ctx.currentTime + duration);
+    }
+    gain.gain.setValueAtTime(vol, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + duration);
+  }
+
+  return {
+    toggle() {
+      enabled = !enabled;
+      document.getElementById('btnSoundToggle').textContent = enabled ? '🔊 Sonido: ON' : '🔇 Sonido: OFF';
+    },
+    beep() { playTone(520, 'square', 0.1, 0.1); },
+    go() { playTone(880, 'square', 0.25, 0.14); },
+    laser() { playTone(760, 'sawtooth', 0.14, 0.1, 220); },
+    bounce() { playTone(340, 'triangle', 0.08, 0.12, 480); },
+    powerup() {
+      playTone(523, 'sine', 0.09, 0.14);
+      setTimeout(() => playTone(659, 'sine', 0.09, 0.14), 70);
+      setTimeout(() => playTone(1046, 'sine', 0.18, 0.14), 140);
+    },
+    explosion() { playTone(140, 'sawtooth', 0.35, 0.18, 35); },
+    goal() {
+      playTone(440, 'square', 0.12, 0.14);
+      setTimeout(() => playTone(554, 'square', 0.12, 0.14), 100);
+      setTimeout(() => playTone(659, 'square', 0.28, 0.16), 200);
+    },
+    win() {
+      [523, 659, 784, 1046].forEach((f, i) => {
+        setTimeout(() => playTone(f, 'square', 0.16, 0.14), i * 110);
+      });
+    },
+    wrong() { playTone(190, 'sawtooth', 0.28, 0.14, 110); }
+  };
+})();
+
+/* ============================================================================
+2. GESTOR DE ESTADÍSTICAS, CLASIFICACIÓN E INSIGNIAS (LocalStorage + Email)
+   ============================================================================ */
+const StatsManager = (() => {
+  const STORAGE_KEY = 'duel_arena_eso_v2';
+
+  const BADGES_DEF = [
+    { id: 'first_win', name: 'PRIMERA VICTORIA', desc: 'Gana tu primer duelo en la arena.', icon: '🥇' },
+    { id: 'champion', name: 'CAMPEÓN', desc: 'Acumula 15 o más puntos totales.', icon: '👑' },
+    { id: 'undefeated', name: 'INVICTO', desc: 'Mantén 100% victorias con al menos 3 partidas.', icon: '🛡️' },
+    { id: 'arena_master', name: 'MAESTRO DE LA ARENA', desc: 'Juega al menos 10 partidas en total.', icon: '⚔️' },
+    { id: 'hockey_king', name: 'REY DEL HOCKEY', desc: 'Gana una partida de Hockey de Mesa.', icon: '🏒' },
+    { id: 'digital_brain', name: 'CEREBRO DIGITAL', desc: 'Gana en Duelo de Cerebros.', icon: '🧠' },
+    { id: 'tank_commander', name: 'TANQUISTA', desc: 'Vence en Tanques con Rebote.', icon: '🚜' },
+    { id: 'sumo_king', name: 'REY DEL SUMO', desc: 'Expulsa al rival en Sumo Arena.', icon: '🥋' }
+  ];
+
+  let data = {
+    players: {}, // key = email.toLowerCase() || name.toLowerCase()
+    unlockedBadges: {}, // { badgeId: [displayLabels] }
+    activeLinks: { p1Email: '', p2Email: '' }
+  };
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('duel_arena_eso_v1');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        data = {
+          players: parsed.players || {},
+          unlockedBadges: parsed.unlockedBadges || {},
+          activeLinks: parsed.activeLinks || { p1Email: '', p2Email: '' }
+        };
+      }
+    } catch (e) { console.warn('Error leyendo LocalStorage', e); }
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch (e) { console.warn('Error guardando LocalStorage', e); }
+  }
+
+  function getProfileKey(name, email) {
+    const cleanEmail = (email || '').trim().toLowerCase();
+    if (cleanEmail && cleanEmail.includes('@')) return cleanEmail;
+    return 'local:' + (name || 'Jugador').trim().toLowerCase();
+  }
+
+  function ensurePlayer(name, email = '') {
+    const cleanName = (name || 'Jugador').trim();
+    const cleanEmail = (email || '').trim().toLowerCase();
+    const key = getProfileKey(cleanName, cleanEmail);
+
+    // Si existía un perfil local con el mismo nombre y ahora se vincula email, migrarlo
+    const oldLocalKey = 'local:' + cleanName.toLowerCase();
+    if (cleanEmail && key !== oldLocalKey && data.players[oldLocalKey] && !data.players[key]) {
+      data.players[key] = { ...data.players[oldLocalKey], email: cleanEmail, name: cleanName };
+      delete data.players[oldLocalKey];
+    }
+
+    if (!data.players[key]) {
+      data.players[key] = {
+        name: cleanName,
+        email: cleanEmail,
+        points: 0,
+        played: 0,
+        wins: 0,
+        draws: 0,
+        losses: 0,
+        gameWins: {}
+      };
+    } else {
+      data.players[key].name = cleanName;
+      if (cleanEmail) data.players[key].email = cleanEmail;
+    }
+    save();
+    return data.players[key];
+  }
+
+  function unlockBadge(badgeId, playerLabel) {
+    if (!data.unlockedBadges[badgeId]) data.unlockedBadges[badgeId] = [];
+    if (!data.unlockedBadges[badgeId].includes(playerLabel)) {
+      data.unlockedBadges[badgeId].push(playerLabel);
+      const b = BADGES_DEF.find(x => x.id === badgeId);
+      return b ? `${b.icon} ${b.name} (${playerLabel})` : null;
+    }
+    return null;
+  }
+
+  function recordMatch(p1Name, p2Name, winnerIndex, gameId, p1Email = '', p2Email = '') {
+    const p1 = ensurePlayer(p1Name, p1Email);
+    const p2 = ensurePlayer(p2Name, p2Email);
+    p1.played++;
+    p2.played++;
+
+    const newlyUnlocked = [];
+
+    if (winnerIndex === 0) {
+      p1.draws++; p1.points += 1;
+      p2.draws++; p2.points += 1;
+    } else {
+      const winner = winnerIndex === 1 ? p1 : p2;
+      const loser = winnerIndex === 1 ? p2 : p1;
+      winner.wins++;
+      winner.points += 3;
+      loser.losses++;
+      winner.gameWins[gameId] = (winner.gameWins[gameId] || 0) + 1;
+
+      const label = winner.email ? `${winner.name} (${winner.email})` : winner.name;
+      const check = (id) => {
+        const res = unlockBadge(id, label);
+        if (res) newlyUnlocked.push(res);
+      };
+
+      if (winner.wins >= 1) check('first_win');
+      if (winner.points >= 15) check('champion');
+      if (winner.played >= 3 && winner.losses === 0 && winner.draws === 0) check('undefeated');
+      if (gameId === 'hockey') check('hockey_king');
+      if (gameId === 'quiz') check('digital_brain');
+      if (gameId === 'tanks') check('tank_commander');
+      if (gameId === 'sumo') check('sumo_king');
+    }
+
+    [p1, p2].forEach(p => {
+      if (p.played >= 10) {
+        const label = p.email ? `${p.name} (${p.email})` : p.name;
+        const res = unlockBadge('arena_master', label);
+        if (res) newlyUnlocked.push(res);
+      }
+    });
+
+    save();
+    return newlyUnlocked;
+  }
+
+  function renderLeaderboard() {
+    const tbody = document.getElementById('leaderboardBody');
+    const list = Object.values(data.players).sort((a, b) => b.points - a.points || b.wins - a.wins);
+    if (list.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:var(--text-muted); padding:24px;">Aún no hay partidas registradas. ¡Vincula tu correo del instituto y juega un duelo!</td></tr>';
+      return;
+    }
+    tbody.innerHTML = list.map((p, idx) => {
+      const pct = p.played > 0 ? Math.round((p.wins / p.played) * 100) : 0;
+      const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+      const mailCell = p.email
+        ? `<span style="color:var(--neon-green); font-size:0.82rem;">🏫 ${p.email}</span>`
+        : `<span style="color:var(--text-muted); font-size:0.8rem;">Local (sin vincular)</span>`;
+      return `
+        <tr>
+          <td style="font-weight:900; color:var(--neon-yellow);">${medal}</td>
+          <td style="font-weight:800; color:#fff;">${p.name}</td>
+          <td>${mailCell}</td>
+          <td style="font-weight:900; color:var(--p1-color); font-size:1.1rem;">${p.points}</td>
+          <td>${p.played}</td>
+          <td style="color:var(--neon-green); font-weight:700;">${p.wins}</td>
+          <td>${p.draws}</td>
+          <td style="color:var(--p2-color);">${p.losses}</td>
+          <td><strong>${pct}%</strong></td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function renderStats() {
+    const players = Object.values(data.players);
+    const totalMatches = Math.floor(players.reduce((s, p) => s + p.played, 0) / 2);
+    const linkedAccounts = players.filter(p => p.email).length;
+    const totalBadges = Object.values(data.unlockedBadges).reduce((s, arr) => s + arr.length, 0);
+
+    document.getElementById('globalStatsSummary').innerHTML = `
+      <div class="inst-card">
+        <div style="font-size:0.8rem; color:var(--text-muted);">PARTIDAS JUGADAS</div>
+        <div style="font-size:2rem; font-weight:900; color:var(--p1-color);">${totalMatches}</div>
+      </div>
+      <div class="inst-card" style="border-color:var(--neon-green);">
+        <div style="font-size:0.8rem; color:var(--text-muted);">CUENTAS INSTITUTO VINCULADAS</div>
+        <div style="font-size:2rem; font-weight:900; color:var(--neon-green);">${linkedAccounts}</div>
+      </div>
+      <div class="inst-card" style="border-color:var(--neon-yellow);">
+        <div style="font-size:0.8rem; color:var(--text-muted);">INSIGNIAS CONSEGUIDAS</div>
+        <div style="font-size:2rem; font-weight:900; color:var(--neon-yellow);">${totalBadges}</div>
+      </div>
+    `;
+
+    const grid = document.getElementById('badgesGrid');
+    grid.innerHTML = BADGES_DEF.map(b => {
+      const owners = data.unlockedBadges[b.id] || [];
+      const unlocked = owners.length > 0;
+      return `
+        <div class="badge-item ${unlocked ? 'unlocked' : ''}">
+          <div class="badge-icon">${b.icon}</div>
+          <div>
+            <div style="font-weight:900; font-size:0.9rem; color:${unlocked ? 'var(--neon-yellow)' : '#fff'};">${b.name}</div>
+            <div style="font-size:0.78rem; color:var(--text-muted);">${b.desc}</div>
+            <div style="font-size:0.74rem; color:var(--neon-green); margin-top:4px;">
+              ${unlocked ? 'Desbloqueado por: ' + owners.join(', ') : '🔒 Bloqueada'}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function resetAll() {
+    if (confirm('¿Seguro que quieres borrar todas las estadísticas y clasificaciones del aula?')) {
+      data = { players: {}, unlockedBadges: {}, activeLinks: { p1Email: '', p2Email: '' } };
+      save();
+      AccountManager.restoreLinks();
+      renderLeaderboard();
+      renderStats();
+    }
+  }
+
+  load();
+  return {
+    getData: () => data,
+    setData: (newData) => { data = newData; save(); },
+    save,
+    ensurePlayer,
+    recordMatch,
+    renderLeaderboard,
+    renderStats,
+    resetAll
+  };
+})();
+
+/* ============================================================================
+2B. GESTOR DE VINCULACIÓN DE CUENTA DEL INSTITUTO (AccountManager)
+   ============================================================================ */
+const AccountManager = (() => {
+  function isValidEmail(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((email || '').trim());
+  }
+
+  function updateStatusUI(playerNum, email) {
+    const statusEl = document.getElementById(`statusP${playerNum}`);
+    const inputNameEl = document.getElementById(`inputP${playerNum}`);
+    const inputEmailEl = document.getElementById(`emailP${playerNum}`);
+    const clean = (email || '').trim().toLowerCase();
+
+    if (isValidEmail(clean)) {
+      const data = StatsManager.getData();
+      const existing = data.players[clean];
+      if (existing && existing.name && (inputNameEl.value.startsWith('Jugador') || !inputNameEl.value.trim())) {
+        inputNameEl.value = existing.name;
+      }
+      const profile = StatsManager.ensurePlayer(inputNameEl.value, clean);
+      inputEmailEl.value = clean;
+      statusEl.className = 'account-pill';
+      statusEl.innerHTML = `<span>🏫 Vinculado (${profile.points} pts)</span><button style="background:none;border:none;color:#ff6b9d;cursor:pointer;font-weight:900;" title="Desvincular" onclick="AccountManager.unlink(${playerNum})">✕</button>`;
+    } else {
+      statusEl.className = 'account-pill unlinked';
+      statusEl.innerHTML = '<span>🔓 Sin correo vinculado</span>';
+    }
+  }
+
+  function linkEmail(playerNum, rawEmail) {
+    const clean = (rawEmail || '').trim().toLowerCase();
+    const data = StatsManager.getData();
+    if (!clean) {
+      unlink(playerNum);
+      return;
+    }
+    if (!isValidEmail(clean)) {
+      alert('Introduce un correo electrónico institucional válido (ejemplo: alumno@instituto.edu.es).');
+      return;
+    }
+    if (playerNum === 1) data.activeLinks.p1Email = clean;
+    else data.activeLinks.p2Email = clean;
+    StatsManager.save();
+    updateStatusUI(playerNum, clean);
+    SoundFX.powerup();
+  }
+
+  function unlink(playerNum) {
+    const data = StatsManager.getData();
+    if (playerNum === 1) data.activeLinks.p1Email = '';
+    else data.activeLinks.p2Email = '';
+    document.getElementById(`emailP${playerNum}`).value = '';
+    StatsManager.save();
+    updateStatusUI(playerNum, '');
+  }
+
+  function syncInputs() {
+    const data = StatsManager.getData();
+    if (data.activeLinks.p1Email) {
+      StatsManager.ensurePlayer(document.getElementById('inputP1').value, data.activeLinks.p1Email);
+    }
+    if (data.activeLinks.p2Email) {
+      StatsManager.ensurePlayer(document.getElementById('inputP2').value, data.activeLinks.p2Email);
+    }
+  }
+
+  function restoreLinks() {
+    const data = StatsManager.getData();
+    updateStatusUI(1, data.activeLinks?.p1Email || '');
+    updateStatusUI(2, data.activeLinks?.p2Email || '');
+  }
+
+  function openModal() {
+    const data = StatsManager.getData();
+    document.getElementById('modalEmailP1').value = data.activeLinks?.p1Email || '';
+    document.getElementById('modalEmailP2').value = data.activeLinks?.p2Email || '';
+    document.getElementById('accountFeedback').textContent = '';
+    document.getElementById('accountModal').classList.add('active');
+  }
+
+  function closeModal() {
+    document.getElementById('accountModal').classList.remove('active');
+  }
+
+  function linkFromModal(playerNum) {
+    const val = document.getElementById(`modalEmailP${playerNum}`).value;
+    linkEmail(playerNum, val);
+    document.getElementById('accountFeedback').textContent = `✅ Correo del Jugador ${playerNum} vinculado correctamente.`;
+  }
+
+  function exportCode() {
+    const json = JSON.stringify(StatsManager.getData());
+    const encoded = btoa(unescape(encodeURIComponent(json)));
+    const box = document.getElementById('backupCodeBox');
+    box.value = encoded;
+    box.select();
+    try { navigator.clipboard.writeText(encoded); } catch (e) {}
+    document.getElementById('accountFeedback').textContent = '✅ Código generado y copiado al portapapeles. Guárdalo en tu correo del instituto o Drive.';
+    SoundFX.powerup();
+  }
+
+  function importCode() {
+    const raw = document.getElementById('backupCodeBox').value.trim();
+    if (!raw) {
+      document.getElementById('accountFeedback').textContent = '⚠️ Pega primero un código de guardado en el recuadro.';
+      return;
+    }
+    try {
+      const decoded = decodeURIComponent(escape(atob(raw)));
+      const parsed = JSON.parse(decoded);
+      if (!parsed || typeof parsed !== 'object' || !parsed.players) throw new Error('Formato no válido');
+      StatsManager.setData(parsed);
+      restoreLinks();
+      StatsManager.renderLeaderboard();
+      StatsManager.renderStats();
+      document.getElementById('accountFeedback').textContent = '✅ ¡Progreso y cuentas vinculadas restaurados correctamente!';
+      SoundFX.win();
+    } catch (e) {
+      document.getElementById('accountFeedback').textContent = '❌ El código pegado no es válido o está incompleto.';
+      SoundFX.wrong();
+    }
+  }
+
+  function downloadJSON() {
+    const blob = new Blob([JSON.stringify(StatsManager.getData(), null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'duel-arena-progreso-instituto.json';
+    a.click();
+    document.getElementById('accountFeedback').textContent = '💾 Archivo de respaldo descargado.';
+  }
+
+  return {
+    linkEmail,
+    unlink,
+    syncInputs,
+    restoreLinks,
+    openModal,
+    closeModal,
+    linkFromModal,
+    exportCode,
+    importCode,
+    downloadJSON,
+    getP1Email: () => StatsManager.getData().activeLinks?.p1Email || '',
+    getP2Email: () => StatsManager.getData().activeLinks?.p2Email || ''
+  };
+})();
+
+/* ============================================================================
+3. TORNEO DEL AULA (Modo Profesor)
+   ============================================================================ */
+const TournamentManager = (() => {
+  let matches = [];
+  let activeMatchIndex = null;
+
+  function createBracket() {
+    const p1 = document.getElementById('tPlayer1').value.trim() || 'Equipo 1';
+    const p2 = document.getElementById('tPlayer2').value.trim() || 'Equipo 2';
+    const p3 = document.getElementById('tPlayer3').value.trim() || 'Equipo 3';
+    const p4 = document.getElementById('tPlayer4').value.trim() || 'Equipo 4';
+
+    const gamesPool = ['tron', 'territory', 'tanks', 'hockey', 'sumo', 'quiz'];
+    const pickGame = () => gamesPool[Math.floor(Math.random() * gamesPool.length)];
+
+    matches = [
+      { id: 0, title: 'SEMIFINAL 1', p1, p2, game: pickGame(), winner: null },
+      { id: 1, title: 'SEMIFINAL 2', p1: p3, p2: p4, game: pickGame(), winner: null },
+      { id: 2, title: 'GRAN FINAL', p1: 'Ganador Semi 1', p2: 'Ganador Semi 2', game: pickGame(), winner: null }
+    ];
+    activeMatchIndex = null;
+    render();
+  }
+
+  function playMatch(idx) {
+    const m = matches[idx];
+    if (!m) return;
+    if (idx === 2 && (!matches[0].winner || !matches[1].winner)) {
+      alert('Primero deben disputarse las dos semifinales.');
+      return;
+    }
+    activeMatchIndex = idx;
+    document.getElementById('inputP1').value = m.p1;
+    document.getElementById('inputP2').value = m.p2;
+    App.launchGame(m.game);
+  }
+
+  function reportMatchResult(winnerName) {
+    if (activeMatchIndex === null) return;
+    const m = matches[activeMatchIndex];
+    m.winner = winnerName;
+    if (activeMatchIndex === 0) matches[2].p1 = winnerName;
+    if (activeMatchIndex === 1) matches[2].p2 = winnerName;
+    activeMatchIndex = null;
+  }
+
+  function render() {
+    const container = document.getElementById('tournamentContainer');
+    const gameNames = {
+      tron: 'Estelas de Luz',
+      territory: 'Conquista del Territorio',
+      tanks: 'Tanques con Rebote',
+      hockey: 'Hockey de Mesa',
+      sumo: 'Sumo Arena',
+      quiz: 'Duelo de Cerebros'
+    };
+
+    container.innerHTML = matches.map((m, idx) => `
+      <div class="match-card ${m.winner ? 'done' : ''}">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="arcade-font" style="color:var(--neon-yellow); font-size:0.9rem;">${m.title}</span>
+          <span style="font-size:0.75rem; color:var(--neon-green);">🎮 ${gameNames[m.game]}</span>
+        </div>
+        <div style="font-size:1rem; font-weight:800;">
+          <span style="color:var(--p1-color);">${m.p1}</span> <span style="color:var(--text-muted);">VS</span> <span style="color:var(--p2-color);">${m.p2}</span>
+        </div>
+        ${m.winner
+          ? `<div style="color:var(--neon-green); font-weight:900;">🏆 Ganador: ${m.winner}</div>`
+          : `<button class="btn" onclick="TournamentManager.playMatch(${idx})">⚔️ Disputar Duelo</button>`
+        }
+      </div>
+    `).join('');
+  }
+
+  return { createBracket, playMatch, reportMatchResult, render };
+})();
+
+/* ============================================================================
+4. SISTEMA DE PARTÍCULAS Y EFECTOS VISUALES COMPARTIDOS
+   ============================================================================ */
+class ParticleSystem {
+  constructor() {
+    this.particles = [];
+  }
+  spawn(x, y, color, count = 20, speed = 4) {
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = (0.3 + Math.random() * 0.7) * speed;
+      this.particles.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        life: 1,
+        decay: 0.02 + Math.random() * 0.03,
+        size: 2 + Math.random() * 4,
+        color
+      });
+    }
+  }
+  update() {
+    for (let i = this.particles.length - 1; i >= 0; i--) {
+      const p = this.particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.life -= p.decay;
+      if (p.life <= 0) this.particles.splice(i, 1);
+    }
+  }
+  draw(ctx) {
+    for (const p of this.particles) {
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+  clear() {
+    this.particles = [];
+  }
+}
+
+/* ============================================================================
+5. JUEGO 1: ESTELAS DE LUZ (TRON LIGHT CYCLES)
+   ============================================================================ */
+const TronGame = (() => {
+  const CELL = 12;
+  let cols, rows, grid;
+  let p1, p2, moveTimer, stepInterval;
+  let particles = new ParticleSystem();
+
+  function init(canvas, diff) {
+    cols = Math.floor(canvas.width / CELL);
+    rows = Math.floor(canvas.height / CELL);
+    grid = Array.from({ length: rows }, () => Array(cols).fill(0));
+    particles.clear();
+
+    stepInterval = diff === 'facil' ? 0.075 : diff === 'normal' ? 0.055 : 0.038;
+    moveTimer = 0;
+
+    p1 = { x: 12, y: Math.floor(rows / 2), dx: 1, dy: 0, nextDx: 1, nextDy: 0, color: '#00f3ff', alive: true };
+    p2 = { x: cols - 13, y: Math.floor(rows / 2), dx: -1, dy: 0, nextDx: -1, nextDy: 0, color: '#ff0055', alive: true };
+
+    grid[p1.y][p1.x] = 1;
+    grid[p2.y][p2.x] = 2;
+    GameManager.updateHUD('VIVA', 'VIVA', 'ESTELAS DE LUZ');
+  }
+
+  function handleKey(code) {
+    if (code === 'KeyW' && p1.dy !== 1) { p1.nextDx = 0; p1.nextDy = -1; }
+    if (code === 'KeyS' && p1.dy !== -1) { p1.nextDx = 0; p1.nextDy = 1; }
+    if (code === 'KeyA' && p1.dx !== 1) { p1.nextDx = -1; p1.nextDy = 0; }
+    if (code === 'KeyD' && p1.dx !== -1) { p1.nextDx = 1; p1.nextDy = 0; }
+    if (code === 'ArrowUp' && p2.dy !== 1) { p2.nextDx = 0; p2.nextDy = -1; }
+    if (code === 'ArrowDown' && p2.dy !== -1) { p2.nextDx = 0; p2.nextDy = 1; }
+    if (code === 'ArrowLeft' && p2.dx !== 1) { p2.nextDx = -1; p2.nextDy = 0; }
+    if (code === 'ArrowRight' && p2.dx !== -1) { p2.nextDx = 1; p2.nextDy = 0; }
+  }
+
+  function update(dt) {
+    particles.update();
+    moveTimer += dt;
+    if (moveTimer < stepInterval) return;
+    moveTimer = 0;
+
+    p1.dx = p1.nextDx; p1.dy = p1.nextDy;
+    p2.dx = p2.nextDx; p2.dy = p2.nextDy;
+
+    const nx1 = p1.x + p1.dx;
+    const ny1 = p1.y + p1.dy;
+    const nx2 = p2.x + p2.dx;
+    const ny2 = p2.y + p2.dy;
+
+    const crash1 = nx1 < 0 || nx1 >= cols || ny1 < 0 || ny1 >= rows || grid[ny1][nx1] !== 0;
+    const crash2 = nx2 < 0 || nx2 >= cols || ny2 < 0 || ny2 >= rows || grid[ny2][nx2] !== 0;
+    const headOn = (nx1 === nx2 && ny1 === ny2);
+
+    if (headOn || (crash1 && crash2)) {
+      SoundFX.explosion();
+      particles.spawn(p1.x * CELL, p1.y * CELL, '#00f3ff', 30, 5);
+      particles.spawn(p2.x * CELL, p2.y * CELL, '#ff0055', 30, 5);
+      GameManager.endMatch(0, '¡Choque simultáneo! Empate técnico en la red.');
+      return;
+    }
+    if (crash1) {
+      SoundFX.explosion();
+      particles.spawn(p1.x * CELL, p1.y * CELL, '#00f3ff', 35, 6);
+      GameManager.endMatch(2, `${App.getP1Name()} se estrelló contra una estela.`);
+      return;
+    }
+    if (crash2) {
+      SoundFX.explosion();
+      particles.spawn(p2.x * CELL, p2.y * CELL, '#ff0055', 35, 6);
+      GameManager.endMatch(1, `${App.getP2Name()} se estrelló contra una estela.`);
+      return;
+    }
+
+    p1.x = nx1; p1.y = ny1;
+    p2.x = nx2; p2.y = ny2;
+    grid[p1.y][p1.x] = 1;
+    grid[p2.y][p2.x] = 2;
+
+    if (Math.random() < 0.35) {
+      particles.spawn(p1.x * CELL + CELL/2, p1.y * CELL + CELL/2, '#00f3ff', 1, 1.5);
+      particles.spawn(p2.x * CELL + CELL/2, p2.y * CELL + CELL/2, '#ff0055', 1, 1.5);
+    }
+  }
+
+  function draw(ctx, canvas) {
+    ctx.fillStyle = '#060814';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.strokeStyle = 'rgba(0, 243, 255, 0.06)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < canvas.width; x += CELL * 2) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+    }
+    for (let y = 0; y < canvas.height; y += CELL * 2) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+    }
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        if (grid[r][c] === 1) {
+          ctx.fillStyle = '#00f3ff';
+          ctx.fillRect(c * CELL + 1, r * CELL + 1, CELL - 2, CELL - 2);
+        } else if (grid[r][c] === 2) {
+          ctx.fillStyle = '#ff0055';
+          ctx.fillRect(c * CELL + 1, r * CELL + 1, CELL - 2, CELL - 2);
+        }
+      }
+    }
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(p1.x * CELL, p1.y * CELL, CELL, CELL);
+    ctx.fillRect(p2.x * CELL, p2.y * CELL, CELL, CELL);
+
+    particles.draw(ctx);
+  }
+
+  return { init, handleKey, update, draw };
+})();
+
+/* ============================================================================
+6. JUEGO 2: CONQUISTA DEL TERRITORIO (60s + 5 Potenciadores)
+   ============================================================================ */
+const TerritoryGame = (() => {
+  const COLS = 32, ROWS = 18;
+  let cellW, cellH, board, p1, p2, timeLeft, powerups, spawnTimer, spawnRate;
+  let particles = new ParticleSystem();
+
+  const POWER_TYPES = [
+    { type: 'paint3x3', label: '3x3', color: '#ffe600' },
+    { type: 'eraser', label: 'BORRA', color: '#b829ff' },
+    { type: 'speed', label: 'VELOZ', color: '#00ff88' },
+    { type: 'shield', label: 'ESCUDO', color: '#00f3ff' },
+    { type: 'bomb', label: 'BOMBA', color: '#ff5500' }
+  ];
+
+  function init(canvas, diff) {
+    cellW = canvas.width / COLS;
+    cellH = canvas.height / ROWS;
+    board = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
+    timeLeft = 60;
+    powerups = [];
+    spawnTimer = 0;
+    spawnRate = diff === 'facil' ? 3.2 : diff === 'normal' ? 4.5 : 6.0;
+    particles.clear();
+
+    const baseSpeed = diff === 'facil' ? 7.5 : diff === 'normal' ? 9.5 : 11.5;
+
+    p1 = { x: 3.5, y: 9.5, speed: baseSpeed, baseSpeed, speedTimer: 0, shieldTimer: 0, color: '#00f3ff' };
+    p2 = { x: COLS - 3.5, y: 9.5, speed: baseSpeed, baseSpeed, speedTimer: 0, shieldTimer: 0, color: '#ff0055' };
+
+    paintCell(Math.floor(p1.x), Math.floor(p1.y), 1);
+    paintCell(Math.floor(p2.x), Math.floor(p2.y), 2);
+  }
+
+  function paintCell(cx, cy, owner) {
+    if (cx < 0 || cx >= COLS || cy < 0 || cy >= ROWS) return;
+    const rival = owner === 1 ? p2 : p1;
+    if (board[cy][cx] !== 0 && board[cy][cx] !== owner && rival.shieldTimer > 0) return;
+    board[cy][cx] = owner;
+  }
+
+  function applyPowerup(player, ownerId, type) {
+    SoundFX.powerup();
+    const cx = Math.floor(player.x);
+    const cy = Math.floor(player.y);
+    const rivalId = ownerId === 1 ? 2 : 1;
+
+    if (type === 'paint3x3') {
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++)
+          paintCell(cx + dx, cy + dy, ownerId);
+      particles.spawn(player.x * cellW, player.y * cellH, '#ffe600', 25, 4);
+    } else if (type === 'eraser') {
+      let removed = 0;
+      for (let r = 0; r < ROWS && removed < 14; r++) {
+        for (let c = 0; c < COLS && removed < 14; c++) {
+          if (board[r][c] === rivalId && Math.random() < 0.35) {
+            board[r][c] = 0;
+            removed++;
+          }
+        }
+      }
+      particles.spawn(player.x * cellW, player.y * cellH, '#b829ff', 25, 4);
+    } else if (type === 'speed') {
+      player.speedTimer = 5;
+      particles.spawn(player.x * cellW, player.y * cellH, '#00ff88', 20, 4);
+    } else if (type === 'shield') {
+      player.shieldTimer = 6;
+      particles.spawn(player.x * cellW, player.y * cellH, '#00f3ff', 20, 4);
+    } else if (type === 'bomb') {
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          if (board[r][c] === rivalId) {
+            for (let dy = -1; dy <= 1; dy++)
+              for (let dx = -1; dx <= 1; dx++)
+                if (r + dy >= 0 && r + dy < ROWS && c + dx >= 0 && c + dx < COLS && board[r + dy][c + dx] === rivalId)
+                  board[r + dy][c + dx] = 0;
+            particles.spawn(c * cellW, r * cellH, '#ff5500', 30, 5);
+            return;
+          }
+        }
+      }
+    }
+  }
+
+  function update(dt, keys) {
+    particles.update();
+    timeLeft -= dt;
+    if (timeLeft <= 0) {
+      timeLeft = 0;
+      const { c1, c2 } = countCells();
+      if (c1 > c2) GameManager.endMatch(1, `Territorio final: ${c1} vs ${c2} casillas.`);
+      else if (c2 > c1) GameManager.endMatch(2, `Territorio final: ${c2} vs ${c1} casillas.`);
+      else GameManager.endMatch(0, `Empate exacto con ${c1} casillas cada uno.`);
+      return;
+    }
+
+    spawnTimer += dt;
+    if (spawnTimer >= spawnRate && powerups.length < 4) {
+      spawnTimer = 0;
+      const pDef = POWER_TYPES[Math.floor(Math.random() * POWER_TYPES.length)];
+      powerups.push({
+        cx: 1 + Math.floor(Math.random() * (COLS - 2)),
+        cy: 1 + Math.floor(Math.random() * (ROWS - 2)),
+        ...pDef
+      });
+    }
+
+    [
+      { p: p1, id: 1, up: 'KeyW', down: 'KeyS', left: 'KeyA', right: 'KeyD' },
+      { p: p2, id: 2, up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' }
+    ].forEach(cfg => {
+      const pl = cfg.p;
+      if (pl.speedTimer > 0) pl.speedTimer -= dt;
+      if (pl.shieldTimer > 0) pl.shieldTimer -= dt;
+      const spd = pl.speedTimer > 0 ? pl.baseSpeed * 1.55 : pl.baseSpeed;
+
+      let vx = 0, vy = 0;
+      if (keys[cfg.up]) vy -= 1;
+      if (keys[cfg.down]) vy += 1;
+      if (keys[cfg.left]) vx -= 1;
+      if (keys[cfg.right]) vx += 1;
+      if (vx !== 0 && vy !== 0) { vx *= 0.7071; vy *= 0.7071; }
+
+      pl.x = Math.max(0.4, Math.min(COLS - 0.4, pl.x + vx * spd * dt));
+      pl.y = Math.max(0.4, Math.min(ROWS - 0.4, pl.y + vy * spd * dt));
+
+      const cx = Math.floor(pl.x);
+      const cy = Math.floor(pl.y);
+      paintCell(cx, cy, cfg.id);
+
+      for (let i = powerups.length - 1; i >= 0; i--) {
+        if (powerups[i].cx === cx && powerups[i].cy === cy) {
+          applyPowerup(pl, cfg.id, powerups[i].type);
+          powerups.splice(i, 1);
+        }
+      }
+    });
+
+    const { pct1, pct2 } = countCells();
+    GameManager.updateHUD(`${pct1}%`, `${pct2}%`, `⏱ ${Math.ceil(timeLeft)}s`);
+  }
+
+  function countCells() {
+    let c1 = 0, c2 = 0;
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (board[r][c] === 1) c1++;
+        else if (board[r][c] === 2) c2++;
+      }
+    }
+    const total = COLS * ROWS;
+    return { c1, c2, pct1: Math.round((c1 / total) * 100), pct2: Math.round((c2 / total) * 100) };
+  }
+
+  function draw(ctx, canvas) {
+    ctx.fillStyle = '#080b1c';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const val = board[r][c];
+        ctx.fillStyle = val === 1 ? 'rgba(0, 243, 255, 0.42)' : val === 2 ? 'rgba(255, 0, 85, 0.42)' : '#0d1128';
+        ctx.fillRect(c * cellW + 1, r * cellH + 1, cellW - 2, cellH - 2);
+      }
+    }
+
+    const { pct1, pct2 } = countCells();
+    ctx.fillStyle = '#00f3ff';
+    ctx.fillRect(0, 0, (canvas.width * pct1) / 100, 6);
+    ctx.fillStyle = '#ff0055';
+    ctx.fillRect(canvas.width - (canvas.width * pct2) / 100, 0, (canvas.width * pct2) / 100, 6);
+
+    ctx.font = 'bold 10px monospace';
+    ctx.textAlign = 'center';
+    for (const pw of powerups) {
+      const px = (pw.cx + 0.5) * cellW;
+      const py = (pw.cy + 0.5) * cellH;
+      ctx.fillStyle = pw.color;
+      ctx.beginPath();
+      ctx.arc(px, py, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#050711';
+      ctx.fillText(pw.label, px, py + 3);
+    }
+
+    [p1, p2].forEach(pl => {
+      const px = pl.x * cellW;
+      const py = pl.y * cellH;
+      if (pl.shieldTimer > 0) {
+        ctx.strokeStyle = '#ffe600';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(px, py, 18, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.fillStyle = pl.color;
+      ctx.beginPath();
+      ctx.arc(px, py, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    });
+
+    particles.draw(ctx);
+  }
+
+  return { init, update, draw };
+})();
+
+/* ============================================================================
+7. JUEGO 3: TANQUES CON REBOTE (Laberinto garantizado + Balas que rebotan)
+   ============================================================================ */
+const TanksGame = (() => {
+  const COLS = 16, ROWS = 9, TILE = 60;
+  let walls = [];
+  let p1, p2, bullets = [], maxBounces;
+  let particles = new ParticleSystem();
+
+  function generateMaze(diff) {
+    walls = [];
+    const obstacleProb = diff === 'facil' ? 0.18 : diff === 'normal' ? 0.28 : 0.36;
+    for (let r = 1; r < ROWS - 1; r++) {
+      for (let c = 2; c < COLS - 2; c++) {
+        if (r === 4) continue;
+        if (Math.random() < obstacleProb) {
+          const destr = Math.random() < 0.45;
+          walls.push({
+            x: c * TILE + 6,
+            y: r * TILE + 6,
+            w: TILE - 12,
+            h: TILE - 12,
+            destructible: destr,
+            hp: destr ? 2 : 999
+          });
+        }
+      }
+    }
+  }
+
+  function init(canvas, diff) {
+    particles.clear();
+    bullets = [];
+    maxBounces = diff === 'facil' ? 3 : diff === 'normal' ? 4 : 5;
+    generateMaze(diff);
+
+    p1 = { x: 65, y: 270, r: 17, angle: 0, speed: 175, lives: 3, cooldown: 0, color: '#00f3ff' };
+    p2 = { x: 895, y: 270, r: 17, angle: Math.PI, speed: 175, lives: 3, cooldown: 0, color: '#ff0055' };
+    GameManager.updateHUD('❤️❤️❤️', '❤️❤️❤️', 'TANQUES');
+  }
+
+  function circleRectHit(cx, cy, cr, rx, ry, rw, rh) {
+    const closestX = Math.max(rx, Math.min(cx, rx + rw));
+    const closestY = Math.max(ry, Math.min(cy, ry + rh));
+    const dx = cx - closestX;
+    const dy = cy - closestY;
+    return (dx * dx + dy * dy) < (cr * cr);
+  }
+
+  function shoot(tank, ownerId) {
+    if (tank.cooldown > 0) return;
+    tank.cooldown = 0.55;
+    SoundFX.laser();
+    const muzzleX = tank.x + Math.cos(tank.angle) * (tank.r + 10);
+    const muzzleY = tank.y + Math.sin(tank.angle) * (tank.r + 10);
+    bullets.push({
+      x: muzzleX,
+      y: muzzleY,
+      vx: Math.cos(tank.angle) * 360,
+      vy: Math.sin(tank.angle) * 360,
+      bounces: 0,
+      owner: ownerId,
+      grace: 0.12
+    });
+  }
+
+  function handleKey(code) {
+    if (code === 'Space' || code === 'KeyQ') shoot(p1, 1);
+    if (code === 'Enter' || code === 'ControlRight') shoot(p2, 2);
+  }
+
+  function update(dt, keys, canvas) {
+    particles.update();
+
+    [
+      { t: p1, up: 'KeyW', down: 'KeyS', left: 'KeyA', right: 'KeyD' },
+      { t: p2, up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' }
+    ].forEach(cfg => {
+      const tk = cfg.t;
+      if (tk.cooldown > 0) tk.cooldown -= dt;
+      if (keys[cfg.left]) tk.angle -= 3.3 * dt;
+      if (keys[cfg.right]) tk.angle += 3.3 * dt;
+
+      let moveDir = 0;
+      if (keys[cfg.up]) moveDir += 1;
+      if (keys[cfg.down]) moveDir -= 0.75;
+
+      if (moveDir !== 0) {
+        const nx = Math.max(tk.r + 4, Math.min(canvas.width - tk.r - 4, tk.x + Math.cos(tk.angle) * tk.speed * moveDir * dt));
+        const ny = Math.max(tk.r + 4, Math.min(canvas.height - tk.r - 4, tk.y + Math.sin(tk.angle) * tk.speed * moveDir * dt));
+        let blockedX = false, blockedY = false;
+        for (const w of walls) {
+          if (circleRectHit(nx, tk.y, tk.r, w.x, w.y, w.w, w.h)) blockedX = true;
+          if (circleRectHit(tk.x, ny, tk.r, w.x, w.y, w.w, w.h)) blockedY = true;
+        }
+        if (!blockedX) tk.x = nx;
+        if (!blockedY) tk.y = ny;
+      }
+    });
+
+    for (let i = bullets.length - 1; i >= 0; i--) {
+      const b = bullets[i];
+      if (b.grace > 0) b.grace -= dt;
+      const nextX = b.x + b.vx * dt;
+      const nextY = b.y + b.vy * dt;
+      let bounced = false;
+
+      if (nextX <= 5 || nextX >= canvas.width - 5) {
+        b.vx = -b.vx;
+        bounced = true;
+      }
+      if (nextY <= 5 || nextY >= canvas.height - 5) {
+        b.vy = -b.vy;
+        bounced = true;
+      }
+
+      for (let wi = walls.length - 1; wi >= 0; wi--) {
+        const w = walls[wi];
+        if (circleRectHit(nextX, nextY, 5, w.x, w.y, w.w, w.h)) {
+          const hitX = circleRectHit(nextX, b.y, 5, w.x, w.y, w.w, w.h);
+          if (hitX) b.vx = -b.vx; else b.vy = -b.vy;
+          bounced = true;
+          if (w.destructible) {
+            w.hp--;
+            if (w.hp <= 0) {
+              particles.spawn(w.x + w.w / 2, w.y + w.h / 2, '#b829ff', 16, 3);
+              walls.splice(wi, 1);
+            }
+          }
+          break;
+        }
+      }
+
+      if (bounced) {
+        b.bounces++;
+        SoundFX.bounce();
+        if (b.bounces > maxBounces) {
+          bullets.splice(i, 1);
+          continue;
+        }
+      } else {
+        b.x = nextX;
+        b.y = nextY;
+      }
+
+      for (const [idx, tk] of [[1, p1], [2, p2]]) {
+        if (b.owner === idx && b.grace > 0) continue;
+        if (Math.hypot(b.x - tk.x, b.y - tk.y) < tk.r + 5) {
+          SoundFX.explosion();
+          particles.spawn(tk.x, tk.y, tk.color, 30, 5);
+          bullets.splice(i, 1);
+          tk.lives--;
+          GameManager.updateHUD('❤️'.repeat(Math.max(0, p1.lives)), '❤️'.repeat(Math.max(0, p2.lives)), 'TANQUES');
+          if (tk.lives <= 0) {
+            const winner = idx === 1 ? 2 : 1;
+            const reason = b.owner === idx
+              ? '¡Autogol táctico por rebote propio!'
+              : 'Impacto directo de proyectil.';
+            GameManager.endMatch(winner, reason);
+            return;
+          }
+          break;
+        }
+      }
+    }
+  }
+
+  function drawTank(ctx, tk) {
+    ctx.save();
+    ctx.translate(tk.x, tk.y);
+    ctx.rotate(tk.angle);
+    ctx.fillStyle = tk.color;
+    ctx.fillRect(-16, -13, 32, 26);
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-16, -13, 32, 26);
+    ctx.fillStyle = '#ffe600';
+    ctx.fillRect(4, -3.5, 20, 7);
+    ctx.restore();
+  }
+
+  function draw(ctx, canvas) {
+    ctx.fillStyle = '#080b1c';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    for (const w of walls) {
+      ctx.fillStyle = w.destructible ? '#7b1fa2' : '#2c3875';
+      ctx.fillRect(w.x, w.y, w.w, w.h);
+      ctx.strokeStyle = w.destructible ? '#e040fb' : '#5c6bc0';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(w.x, w.y, w.w, w.h);
+    }
+
+    drawTank(ctx, p1);
+    drawTank(ctx, p2);
+
+    for (const b of bullets) {
+      ctx.fillStyle = '#ffe600';
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    particles.draw(ctx);
+  }
+
+  return { init, handleKey, update, draw };
+})();
+
+/* ============================================================================
+8. JUEGO 4: HOCKEY DE MESA (AIR HOCKEY ARCADE - 5 GOLES)
+   ============================================================================ */
+const HockeyGame = (() => {
+  let p1, p2, puck, score1, score2, obstacles = [], basePuckSpeed;
+  let particles = new ParticleSystem();
+  const GOAL_H = 160;
+
+  function resetPuck(dir = 1) {
+    puck = {
+      x: 480,
+      y: 270,
+      r: 14,
+      vx: dir * basePuckSpeed,
+      vy: (Math.random() - 0.5) * 180
+    };
+  }
+
+  function init(canvas, diff) {
+    particles.clear();
+    score1 = 0;
+    score2 = 0;
+    basePuckSpeed = diff === 'facil' ? 270 : diff === 'normal' ? 340 : 420;
+    const paddleSpeed = diff === 'facil' ? 320 : diff === 'normal' ? 380 : 440;
+
+    p1 = { x: 140, y: 270, r: 28, speed: paddleSpeed, color: '#00f3ff' };
+    p2 = { x: 820, y: 270, r: 28, speed: paddleSpeed, color: '#ff0055' };
+
+    obstacles = diff === 'facil'
+      ? [{ x: 480, y: 150, r: 16, vy: 110 }]
+      : [
+          { x: 480, y: 140, r: 16, vy: 140 },
+          { x: 480, y: 400, r: 16, vy: -140 }
+        ];
+
+    resetPuck(Math.random() < 0.5 ? 1 : -1);
+    GameManager.updateHUD('0', '0', 'META: 5 GOLES');
+  }
+
+  function resolveCircleBounce(ball, obj, boost = 1.05, objVx = 0, objVy = 0) {
+    const dx = ball.x - obj.x;
+    const dy = ball.y - obj.y;
+    const dist = Math.hypot(dx, dy);
+    const minDist = ball.r + obj.r;
+    if (dist < minDist && dist > 0) {
+      const nx = dx / dist;
+      const ny = dy / dist;
+      ball.x = obj.x + nx * (minDist + 1);
+      ball.y = obj.y + ny * (minDist + 1);
+      const speed = Math.min(760, Math.hypot(ball.vx, ball.vy) * boost);
+      ball.vx = nx * speed + objVx * 0.35;
+      ball.vy = ny * speed + objVy * 0.35;
+      SoundFX.bounce();
+      particles.spawn(ball.x, ball.y, '#ffe600', 10, 3);
+    }
+  }
+
+  function update(dt, keys, canvas) {
+    particles.update();
+
+    const movePaddle = (pl, up, down, left, right, minX, maxX) => {
+      let vx = 0, vy = 0;
+      if (keys[up]) vy -= 1;
+      if (keys[down]) vy += 1;
+      if (keys[left]) vx -= 1;
+      if (keys[right]) vx += 1;
+      if (vx && vy) { vx *= 0.7071; vy *= 0.7071; }
+      pl.vx = vx * pl.speed;
+      pl.vy = vy * pl.speed;
+      pl.x = Math.max(minX + pl.r, Math.min(maxX - pl.r, pl.x + pl.vx * dt));
+      pl.y = Math.max(pl.r + 6, Math.min(canvas.height - pl.r - 6, pl.y + pl.vy * dt));
+    };
+
+    movePaddle(p1, 'KeyW', 'KeyS', 'KeyA', 'KeyD', 12, canvas.width / 2 - 4);
+    movePaddle(p2, 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', canvas.width / 2 + 4, canvas.width - 12);
+
+    for (const ob of obstacles) {
+      ob.y += ob.vy * dt;
+      if (ob.y < 60 || ob.y > canvas.height - 60) ob.vy = -ob.vy;
+      resolveCircleBounce(puck, ob, 1.03);
+    }
+
+    puck.vx *= (1 + 0.03 * dt);
+    puck.vy *= (1 + 0.03 * dt);
+    puck.x += puck.vx * dt;
+    puck.y += puck.vy * dt;
+
+    if (puck.y - puck.r < 6) { puck.y = puck.r + 6; puck.vy = Math.abs(puck.vy); SoundFX.bounce(); }
+    if (puck.y + puck.r > canvas.height - 6) { puck.y = canvas.height - puck.r - 6; puck.vy = -Math.abs(puck.vy); SoundFX.bounce(); }
+
+    const goalTop = (canvas.height - GOAL_H) / 2;
+    const goalBot = (canvas.height + GOAL_H) / 2;
+
+    if (puck.x - puck.r <= 8) {
+      if (puck.y > goalTop && puck.y < goalBot) {
+        score2++;
+        SoundFX.goal();
+        particles.spawn(20, puck.y, '#ff0055', 35, 6);
+        GameManager.updateHUD(score1, score2, 'META: 5 GOLES');
+        if (score2 >= 5) { GameManager.endMatch(2, `Marcador final: ${score2} - ${score1}`); return; }
+        resetPuck(-1);
+      } else {
+        puck.x = puck.r + 8;
+        puck.vx = Math.abs(puck.vx);
+        SoundFX.bounce();
+      }
+    }
+
+    if (puck.x + puck.r >= canvas.width - 8) {
+      if (puck.y > goalTop && puck.y < goalBot) {
+        score1++;
+        SoundFX.goal();
+        particles.spawn(canvas.width - 20, puck.y, '#00f3ff', 35, 6);
+        GameManager.updateHUD(score1, score2, 'META: 5 GOLES');
+        if (score1 >= 5) { GameManager.endMatch(1, `Marcador final: ${score1} - ${score2}`); return; }
+        resetPuck(1);
+      } else {
+        puck.x = canvas.width - puck.r - 8;
+        puck.vx = -Math.abs(puck.vx);
+        SoundFX.bounce();
+      }
+    }
+
+    resolveCircleBounce(puck, p1, 1.07, p1.vx, p1.vy);
+    resolveCircleBounce(puck, p2, 1.07, p2.vx, p2.vy);
+  }
+
+  function draw(ctx, canvas) {
+    ctx.fillStyle = '#061024';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.strokeStyle = 'rgba(0, 243, 255, 0.25)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(canvas.width / 2, 0);
+    ctx.lineTo(canvas.width / 2, canvas.height);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(canvas.width / 2, canvas.height / 2, 70, 0, Math.PI * 2);
+    ctx.stroke();
+
+    const goalTop = (canvas.height - GOAL_H) / 2;
+    ctx.fillStyle = '#00f3ff';
+    ctx.fillRect(0, goalTop, 10, GOAL_H);
+    ctx.fillStyle = '#ff0055';
+    ctx.fillRect(canvas.width - 10, goalTop, 10, GOAL_H);
+
+    for (const ob of obstacles) {
+      ctx.fillStyle = '#b829ff';
+      ctx.beginPath();
+      ctx.arc(ob.x, ob.y, ob.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    [p1, p2].forEach(pl => {
+      ctx.fillStyle = pl.color;
+      ctx.beginPath();
+      ctx.arc(pl.x, pl.y, pl.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    });
+
+    ctx.fillStyle = '#ffe600';
+    ctx.beginPath();
+    ctx.arc(puck.x, puck.y, puck.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    particles.draw(ctx);
+  }
+
+  return { init, update, draw };
+})();
+
+/* ============================================================================
+9. JUEGO 5: SUMO ARENA (Plataforma encogible + Embestida con recarga 3s)
+   ============================================================================ */
+const SumoGame = (() => {
+  let p1, p2, arenaRadius, minRadius, shrinkRate;
+  let particles = new ParticleSystem();
+
+  function init(canvas, diff) {
+    particles.clear();
+    arenaRadius = 240;
+    minRadius = 75;
+    shrinkRate = diff === 'facil' ? 3.5 : diff === 'normal' ? 5.2 : 7.0;
+
+    p1 = { x: 390, y: 270, vx: 0, vy: 0, r: 26, dashCd: 0, squash: 0, color: '#00f3ff' };
+    p2 = { x: 570, y: 270, vx: 0, vy: 0, r: 26, dashCd: 0, squash: 0, color: '#ff0055' };
+    GameManager.updateHUD('LISTO', 'LISTO', 'SUMO ARENA');
+  }
+
+  function triggerDash(pl, keys, up, down, left, right) {
+    if (pl.dashCd > 0) return;
+    let dx = 0, dy = 0;
+    if (keys[up]) dy -= 1;
+    if (keys[down]) dy += 1;
+    if (keys[left]) dx -= 1;
+    if (keys[right]) dx += 1;
+    if (dx === 0 && dy === 0) {
+      const target = pl === p1 ? p2 : p1;
+      const ang = Math.atan2(target.y - pl.y, target.x - pl.x);
+      dx = Math.cos(ang);
+      dy = Math.sin(ang);
+    } else {
+      const len = Math.hypot(dx, dy);
+      dx /= len; dy /= len;
+    }
+    pl.vx += dx * 520;
+    pl.vy += dy * 520;
+    pl.dashCd = 3.0;
+    pl.squash = 0.25;
+    SoundFX.laser();
+    particles.spawn(pl.x, pl.y, pl.color, 18, 4);
+  }
+
+  function handleKey(code, keys) {
+    if (code === 'Space' || code === 'KeyQ') triggerDash(p1, keys, 'KeyW', 'KeyS', 'KeyA', 'KeyD');
+    if (code === 'Enter' || code === 'ControlRight') triggerDash(p2, keys, 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight');
+  }
+
+  function update(dt, keys, canvas) {
+    particles.update();
+    arenaRadius = Math.max(minRadius, arenaRadius - shrinkRate * dt);
+
+    [
+      { pl: p1, up: 'KeyW', down: 'KeyS', left: 'KeyA', right: 'KeyD' },
+      { pl: p2, up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' }
+    ].forEach(cfg => {
+      const pl = cfg.pl;
+      if (pl.dashCd > 0) pl.dashCd = Math.max(0, pl.dashCd - dt);
+      if (pl.squash > 0) pl.squash = Math.max(0, pl.squash - dt);
+
+      let ax = 0, ay = 0;
+      if (keys[cfg.up]) ay -= 1;
+      if (keys[cfg.down]) ay += 1;
+      if (keys[cfg.left]) ax -= 1;
+      if (keys[cfg.right]) ax += 1;
+      if (ax && ay) { ax *= 0.7071; ay *= 0.7071; }
+
+      pl.vx += ax * 680 * dt;
+      pl.vy += ay * 680 * dt;
+      pl.vx *= 0.91;
+      pl.vy *= 0.91;
+      pl.x += pl.vx * dt;
+      pl.y += pl.vy * dt;
+    });
+
+    const dx = p2.x - p1.x;
+    const dy = p2.y - p1.y;
+    const dist = Math.hypot(dx, dy);
+    const minDist = p1.r + p2.r;
+    if (dist < minDist && dist > 0) {
+      const nx = dx / dist;
+      const ny = dy / dist;
+      const overlap = (minDist - dist) / 2;
+      p1.x -= nx * overlap;
+      p1.y -= ny * overlap;
+      p2.x += nx * overlap;
+      p2.y += ny * overlap;
+
+      const relVx = p2.vx - p1.vx;
+      const relVy = p2.vy - p1.vy;
+      const sepVel = relVx * nx + relVy * ny;
+      if (sepVel < 0) {
+        const impulse = -1.45 * sepVel;
+        p1.vx -= impulse * nx;
+        p1.vy -= impulse * ny;
+        p2.vx += impulse * nx;
+        p2.vy += impulse * ny;
+        p1.squash = 0.22;
+        p2.squash = 0.22;
+        SoundFX.bounce();
+        particles.spawn((p1.x + p2.x) / 2, (p1.y + p2.y) / 2, '#ffe600', 16, 4);
+      }
+    }
+
+    GameManager.updateHUD(
+      p1.dashCd === 0 ? '⚡LISTO' : `${p1.dashCd.toFixed(1)}s`,
+      p2.dashCd === 0 ? '⚡LISTO' : `${p2.dashCd.toFixed(1)}s`,
+      `RADIO: ${Math.round(arenaRadius)}m`
+    );
+
+    const cx = canvas.width / 2, cy = canvas.height / 2;
+    const out1 = Math.hypot(p1.x - cx, p1.y - cy) > arenaRadius;
+    const out2 = Math.hypot(p2.x - cx, p2.y - cy) > arenaRadius;
+
+    if (out1 && out2) {
+      SoundFX.explosion();
+      GameManager.endMatch(0, '¡Ambos luchadores cayeron fuera del tatami!');
+    } else if (out1) {
+      SoundFX.explosion();
+      particles.spawn(p1.x, p1.y, '#00f3ff', 30, 5);
+      GameManager.endMatch(2, `${App.getP1Name()} cayó fuera de la plataforma.`);
+    } else if (out2) {
+      SoundFX.explosion();
+      particles.spawn(p2.x, p2.y, '#ff0055', 30, 5);
+      GameManager.endMatch(1, `${App.getP2Name()} cayó fuera de la plataforma.`);
+    }
+  }
+
+  function draw(ctx, canvas) {
+    ctx.fillStyle = '#070614';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    const cx = canvas.width / 2, cy = canvas.height / 2;
+    const danger = arenaRadius < 130;
+
+    ctx.fillStyle = danger ? '#241028' : '#13193b';
+    ctx.beginPath();
+    ctx.arc(cx, cy, arenaRadius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.lineWidth = danger ? 6 : 4;
+    ctx.strokeStyle = danger ? '#ff0055' : '#00ff88';
+    ctx.stroke();
+
+    [p1, p2].forEach(pl => {
+      const rx = pl.r * (1 + pl.squash * 0.5);
+      const ry = pl.r * (1 - pl.squash * 0.4);
+      ctx.fillStyle = pl.color;
+      ctx.beginPath();
+      ctx.ellipse(pl.x, pl.y, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      const pct = 1 - (pl.dashCd / 3.0);
+      ctx.fillStyle = '#222';
+      ctx.fillRect(pl.x - 20, pl.y + pl.r + 6, 40, 5);
+      ctx.fillStyle = pct >= 1 ? '#ffe600' : '#888';
+      ctx.fillRect(pl.x - 20, pl.y + pl.r + 6, 40 * pct, 5);
+    });
+
+    particles.draw(ctx);
+  }
+
+  return { init, handleKey, update, draw };
+})();
+
+/* ============================================================================
+10. JUEGO 6: DUELO DE CEREBROS (Banco de 104 Preguntas + Pulsador 1V1)
+   ============================================================================ */
+const QuizGame = (() => {
+  const QUESTIONS_BANK = [
+    // 1. CÁLCULO MENTAL (13)
+    { c: 'Cálculo mental', d: 'facil', q: '¿Cuánto es 17 × 4?', o: ['58', '68', '72', '64'], a: 1 },
+    { c: 'Cálculo mental', d: 'facil', q: '¿Cuánto es 144 ÷ 12?', o: ['11', '14', '12', '13'], a: 2 },
+    { c: 'Cálculo mental', d: 'facil', q: '¿Cuál es el 25% de 240?', o: ['60', '50', '80', '45'], a: 0 },
+    { c: 'Cálculo mental', d: 'facil', q: '¿Cuánto es 85 + 47?', o: ['122', '132', '142', '134'], a: 1 },
+    { c: 'Cálculo mental', d: 'normal', q: '¿Cuánto es 15² (15 al cuadrado)?', o: ['215', '225', '250', '195'], a: 1 },
+    { c: 'Cálculo mental', d: 'normal', q: '¿Cuál es la raíz cuadrada de 196?', o: ['12', '13', '14', '16'], a: 2 },
+    { c: 'Cálculo mental', d: 'normal', q: '¿Cuánto es 3/4 de 120?', o: ['80', '90', '75', '95'], a: 1 },
+    { c: 'Cálculo mental', d: 'normal', q: '¿Cuánto es 19 × 6?', o: ['114', '104', '124', '116'], a: 0 },
+    { c: 'Cálculo mental', d: 'normal', q: '¿Cuánto es 1000 - 368?', o: ['642', '632', '732', '622'], a: 1 },
+    { c: 'Cálculo mental', d: 'dificil', q: '¿Cuánto es 2⁸ (2 elevado a 8)?', o: ['128', '256', '512', '64'], a: 1 },
+    { c: 'Cálculo mental', d: 'dificil', q: '¿Cuánto es 17 × 13?', o: ['211', '221', '231', '201'], a: 1 },
+    { c: 'Cálculo mental', d: 'dificil', q: 'Si 3x + 7 = 34, ¿cuánto vale x?', o: ['7', '8', '9', '11'], a: 2 },
+    { c: 'Cálculo mental', d: 'dificil', q: '¿Cuál es el 15% de 320?', o: ['42', '48', '52', '38'], a: 1 },
+
+    // 2. LÓGICA (13)
+    { c: 'Lógica', d: 'facil', q: 'Completa la serie: 2, 4, 8, 16, ...', o: ['24', '30', '32', '36'], a: 2 },
+    { c: 'Lógica', d: 'facil', q: 'Si hoy es miércoles, ¿qué día será dentro de 10 días?', o: ['Viernes', 'Sábado', 'Domingo', 'Lunes'], a: 1 },
+    { c: 'Lógica', d: 'facil', q: '¿Qué número falta?: 5, 10, 20, 40, ...', o: ['60', '70', '80', '100'], a: 2 },
+    { c: 'Lógica', d: 'facil', q: 'Un padre tiene 40 años y su hijo 10. ¿En cuántos años el padre tendrá el triple?', o: ['5 años', '10 años', '15 años', '20 años'], a: 0 },
+    { c: 'Lógica', d: 'normal', q: 'Completa la serie de Fibonacci: 1, 1, 2, 3, 5, 8, ...', o: ['11', '12', '13', '15'], a: 2 },
+    { c: 'Lógica', d: 'normal', q: 'Si todos los A son B y todos los B son C, entonces:', o: ['Todos los C son A', 'Todos los A son C', 'Ningún A es C', 'Algunos A no son B'], a: 1 },
+    { c: 'Lógica', d: 'normal', q: 'En una carrera adelantas al segundo. ¿En qué posición vas?', o: ['Primero', 'Segundo', 'Tercero', 'Cuarto'], a: 1 },
+    { c: 'Lógica', d: 'normal', q: '¿Cuántos meses del año tienen al menos 28 días?', o: ['1', '6', '11', '12'], a: 3 },
+    { c: 'Lógica', d: 'normal', q: 'Serie: 1, 4, 9, 16, 25, ...', o: ['30', '35', '36', '49'], a: 2 },
+    { c: 'Lógica', d: 'dificil', q: 'Si 5 máquinas hacen 5 piezas en 5 minutos, ¿cuánto tardan 100 máquinas en hacer 100 piezas?', o: ['100 min', '20 min', '5 min', '1 min'], a: 2 },
+    { c: 'Lógica', d: 'dificil', q: '¿Qué número sigue?: 3, 6, 11, 18, 27, ...', o: ['36', '38', '40', '35'], a: 1 },
+    { c: 'Lógica', d: 'dificil', q: 'En lógica booleana, ¿qué devuelve (VERDADERO Y FALSO) O VERDADERO?', o: ['FALSO', 'VERDADERO', 'NULO', 'ERROR'], a: 1 },
+    { c: 'Lógica', d: 'dificil', q: '¿Cuál es el mínimo número de cortes rectos para dividir una tarta en 8 trozos iguales?', o: ['3', '4', '7', '8'], a: 0 },
+
+    // 3. INFORMÁTICA (13)
+    { c: 'Informática', d: 'facil', q: '¿Cuántos bits forman 1 Byte?', o: ['4', '8', '16', '32'], a: 1 },
+    { c: 'Informática', d: 'facil', q: '¿Qué sistema numérico usan los ordenadores internamente?', o: ['Decimal', 'Binario', 'Romano', 'Octal'], a: 1 },
+    { c: 'Informática', d: 'facil', q: '¿Cuál de estos es un sistema operativo?', o: ['Linux', 'Intel', 'HTML', 'HDMI'], a: 0 },
+    { c: 'Informática', d: 'facil', q: '¿Qué significa la sigla PDF?', o: ['Portable Document Format', 'Personal Data File', 'Public Digital Form', 'Program Disk Format'], a: 0 },
+    { c: 'Informática', d: 'normal', q: '¿Qué número decimal equivale al binario 1010?', o: ['8', '10', '12', '14'], a: 1 },
+    { c: 'Informática', d: 'normal', q: '¿Cuántos Megabytes tiene aproximadamente 1 Gigabyte en base binaria (GiB)?', o: ['100', '512', '1024', '2048'], a: 2 },
+    { c: 'Informática', d: 'normal', q: '¿Qué extensión corresponde a un archivo comprimido?', o: ['.exe', '.zip', '.mp3', '.png'], a: 1 },
+    { c: 'Informática', d: 'normal', q: '¿Qué licencia permite usar, estudiar, modificar y distribuir software libremente?', o: ['Copyright cerrado', 'GPL / Software Libre', 'Shareware', 'Trial'], a: 1 },
+    { c: 'Informática', d: 'normal', q: '¿Qué componente traduce código fuente completo antes de ejecutarlo?', o: ['Compilador', 'Router', 'Escáner', 'BIOS'], a: 0 },
+    { c: 'Informática', d: 'dificil', q: '¿Qué número decimal representa el binario 11111?', o: ['15', '31', '32', '63'], a: 1 },
+    { c: 'Informática', d: 'dificil', q: '¿Qué estándar codifica caracteres de casi todos los idiomas del mundo?', o: ['Unicode / UTF-8', 'VGA', 'SATA', 'DHCP'], a: 0 },
+    { c: 'Informática', d: 'dificil', q: '¿Qué valor hexadecimal corresponde al decimal 255?', o: ['AA', 'EE', 'FF', '10'], a: 2 },
+    { c: 'Informática', d: 'dificil', q: '¿Qué estructura de datos funciona bajo el principio LIFO (último en entrar, primero en salir)?', o: ['Cola (Queue)', 'Pila (Stack)', 'Grafo', 'Tabla Hash'], a: 1 },
+
+    // 4. PROGRAMACIÓN (13)
+    { c: 'Programación', d: 'facil', q: '¿Qué estructura repite un bloque de código mientras se cumpla una condición?', o: ['Bucle while', 'Variable const', 'Comentario', 'Import'], a: 0 },
+    { c: 'Programación', d: 'facil', q: '¿Qué lenguaje se ejecuta de forma nativa en todos los navegadores web?', o: ['JavaScript', 'C++', 'Rust', 'Pascal'], a: 0 },
+    { c: 'Programación', d: 'facil', q: '¿Cómo se llama un espacio en memoria con nombre para guardar un dato?', o: ['Variable', 'Bucle', 'Píxel', 'Servidor'], a: 0 },
+    { c: 'Programación', d: 'facil', q: '¿Qué tipo de dato solo puede valer true o false?', o: ['String', 'Integer', 'Boolean', 'Float'], a: 2 },
+    { c: 'Programación', d: 'normal', q: 'En la mayoría de lenguajes, ¿cuál es el índice del primer elemento de un array?', o: ['1', '0', '-1', '2'], a: 1 },
+    { c: 'Programación', d: 'normal', q: '¿Qué lenguaje de marcas estructura el contenido de una página web?', o: ['HTML', 'SQL', 'Python', 'Bash'], a: 0 },
+    { c: 'Programación', d: 'normal', q: '¿Qué lenguaje se usa para dar estilos visuales a una web?', o: ['CSS', 'PHP', 'C#', 'XML'], a: 0 },
+    { c: 'Programación', d: 'normal', q: '¿Qué palabra clave suele usarse para tomar decisiones condicionales?', o: ['if', 'for', 'return', 'break'], a: 0 },
+    { c: 'Programación', d: 'normal', q: '¿Qué formato de intercambio de datos usa pares clave-valor entre llaves {}?', o: ['JSON', 'BMP', 'WAV', 'ISO'], a: 0 },
+    { c: 'Programación', d: 'dificil', q: '¿Qué devuelve la operación módulo 17 % 5 en programación?', o: ['3', '2', '5', '12'], a: 1 },
+    { c: 'Programación', d: 'dificil', q: '¿Cómo se llama una función que se llama a sí misma?', o: ['Recursiva', 'Anónima', 'Estática', 'Asíncrona'], a: 0 },
+    { c: 'Programación', d: 'dificil', q: '¿Qué sistema de control de versiones creó Linus Torvalds?', o: ['Git', 'Docker', 'npm', 'Apache'], a: 0 },
+    { c: 'Programación', d: 'dificil', q: '¿Qué complejidad temporal tiene la búsqueda binaria en un array ordenado?', o: ['O(n²)', 'O(n)', 'O(log n)', 'O(1)'], a: 2 },
+
+    // 5. HARDWARE (13)
+    { c: 'Hardware', d: 'facil', q: '¿Qué componente es considerado el "cerebro" que ejecuta instrucciones en el PC?', o: ['CPU', 'Fuente de alimentación', 'Disco duro', 'Tarjeta de red'], a: 0 },
+    { c: 'Hardware', d: 'facil', q: '¿Qué memoria pierde su contenido al apagar el ordenador?', o: ['RAM', 'SSD', 'Pendrive', 'DVD'], a: 0 },
+    { c: 'Hardware', d: 'facil', q: '¿Cuál de estos es un periférico de entrada?', o: ['Teclado', 'Monitor', 'Altavoz', 'Impresora'], a: 0 },
+    { c: 'Hardware', d: 'facil', q: '¿Qué significa GPU?', o: ['Graphics Processing Unit', 'General Power Unit', 'Global Port Utility', 'Game Play User'], a: 0 },
+    { c: 'Hardware', d: 'normal', q: '¿Qué tipo de almacenamiento es más rápido y no tiene partes móviles?', o: ['SSD', 'HDD mecánico', 'Disquete', 'CD-ROM'], a: 0 },
+    { c: 'Hardware', d: 'normal', q: '¿En qué placa se conectan la CPU, la RAM y las tarjetas de expansión?', o: ['Placa base (Motherboard)', 'Tarjeta de sonido', 'Router', 'SAI'], a: 0 },
+    { c: 'Hardware', d: 'normal', q: '¿En qué unidad se mide la frecuencia de reloj de un procesador moderno?', o: ['Gigahercios (GHz)', 'Megapíxeles', 'Lúmenes', 'Ohmios'], a: 0 },
+    { c: 'Hardware', d: 'normal', q: '¿Qué puerto transmite audio y vídeo digital de alta definición?', o: ['HDMI', 'PS/2', 'RJ-45', 'Jack 3.5mm'], a: 0 },
+    { c: 'Hardware', d: 'normal', q: '¿Qué componente transforma corriente alterna en continua para el PC?', o: ['Fuente de alimentación (PSU)', 'Disipador', 'Memoria caché', 'Chipset'], a: 0 },
+    { c: 'Hardware', d: 'dificil', q: '¿Qué memoria ultrarrápida está integrada dentro del propio chip del procesador?', o: ['Memoria Caché (L1/L2/L3)', 'Memoria Virtual', 'ROM BIOS', 'VRAM externa'], a: 0 },
+    { c: 'Hardware', d: 'dificil', q: '¿Qué interfaz de alta velocidad usan los SSD M.2 modernos?', o: ['NVMe / PCIe', 'IDE', 'VGA', 'AGP'], a: 0 },
+    { c: 'Hardware', d: 'dificil', q: '¿Qué siglas designan al firmware que arranca el hardware antes del sistema operativo?', o: ['UEFI / BIOS', 'HTTP', 'SMTP', 'SQL'], a: 0 },
+    { c: 'Hardware', d: 'dificil', q: '¿Qué material semiconductor es la base de los microchips actuales?', o: ['Silicio', 'Cobre puro', 'Aluminio', 'Grafito'], a: 0 },
+
+    // 6. REDES (13)
+    { c: 'Redes', d: 'facil', q: '¿Qué dispositivo conecta nuestra red doméstica con Internet?', o: ['Router', 'Escáner', 'Monitor', 'Teclado'], a: 0 },
+    { c: 'Redes', d: 'facil', q: '¿Qué significa Wi-Fi?', o: ['Conexión inalámbrica local', 'Cable de fibra óptica', 'Antivirus en la nube', 'Memoria portátil'], a: 0 },
+    { c: 'Redes', d: 'facil', q: '¿Qué dirección identifica de forma única a un dispositivo en una red IP?', o: ['Dirección IP', 'Dirección Postal', 'Código PIN', 'URL corta'], a: 0 },
+    { c: 'Redes', d: 'facil', q: '¿Qué cable de red usa conectores RJ-45?', o: ['Cable Ethernet', 'Cable HDMI', 'Cable USB-C', 'Cable VGA'], a: 0 },
+    { c: 'Redes', d: 'normal', q: '¿Qué sistema traduce nombres de dominio (google.com) a direcciones IP?', o: ['DNS', 'FTP', 'USB', 'PDF'], a: 0 },
+    { c: 'Redes', d: 'normal', q: '¿Qué siglas corresponden a una red de área local?', o: ['LAN', 'WAN', 'PAN', 'VPN'], a: 0 },
+    { c: 'Redes', d: 'normal', q: '¿Qué medio de transmisión envía datos mediante pulsos de luz?', o: ['Fibra óptica', 'Cable coaxial', 'Par trenzado', 'Bluetooth'], a: 0 },
+    { c: 'Redes', d: 'normal', q: '¿Qué protocolo web cifra las comunicaciones con candado en el navegador?', o: ['HTTPS', 'HTTP', 'Telnet', 'FTP'], a: 0 },
+    { c: 'Redes', d: 'normal', q: '¿Cuál es la dirección IP reservada para "este mismo equipo" (localhost)?', o: ['127.0.0.1', '192.168.1.1', '8.8.8.8', '255.255.255.0'], a: 0 },
+    { c: 'Redes', d: 'dificil', q: '¿Cuántos bits tiene una dirección IPv4?', o: ['32 bits', '64 bits', '128 bits', '16 bits'], a: 0 },
+    { c: 'Redes', d: 'dificil', q: '¿Qué identificador físico único viene grabado en cada tarjeta de red?', o: ['Dirección MAC', 'Dirección DNS', 'Puerto 80', 'Máscara de subred'], a: 0 },
+    { c: 'Redes', d: 'dificil', q: '¿Qué protocolo asigna automáticamente direcciones IP a los equipos de una red?', o: ['DHCP', 'SMTP', 'POP3', 'SSH'], a: 0 },
+    { c: 'Redes', d: 'dificil', q: '¿Cuántos bits tiene una dirección IPv6?', o: ['128 bits', '32 bits', '64 bits', '256 bits'], a: 0 },
+
+    // 7. SEGURIDAD INFORMÁTICA (13)
+    { c: 'Seguridad informática', d: 'facil', q: '¿Cómo se llama el engaño por correo que suplanta a un banco o empresa para robar claves?', o: ['Phishing', 'Backup', 'Streaming', 'Overclock'], a: 0 },
+    { c: 'Seguridad informática', d: 'facil', q: '¿Cuál es la mejor práctica para proteger tus cuentas además de la contraseña?', o: ['Autenticación en dos pasos (2FA)', 'Usar "123456"', 'Apuntarla en la mesa', 'Usar la misma en todo'], a: 0 },
+    { c: 'Seguridad informática', d: 'facil', q: '¿Qué programa detecta y elimina software malicioso?', o: ['Antivirus', 'Compilador', 'Navegador', 'Editor de texto'], a: 0 },
+    { c: 'Seguridad informática', d: 'facil', q: '¿Cómo se llama una copia de seguridad de tus archivos importantes?', o: ['Backup', 'Malware', 'Spam', 'Cookie'], a: 0 },
+    { c: 'Seguridad informática', d: 'normal', q: '¿Qué tipo de malware secuestra archivos y pide un rescate económico?', o: ['Ransomware', 'Adware', 'Firewall', 'Firmware'], a: 0 },
+    { c: 'Seguridad informática', d: 'normal', q: '¿Qué sistema filtra el tráfico de red entrante y saliente para bloquear accesos no autorizados?', o: ['Cortafuegos (Firewall)', 'Router Wi-Fi', 'Hub USB', 'Monitor'], a: 0 },
+    { c: 'Seguridad informática', d: 'normal', q: '¿Qué técnica convierte un texto legible en ilegible mediante una clave?', o: ['Cifrado (Encriptación)', 'Compresión', 'Formateo', 'Indexación'], a: 0 },
+    { c: 'Seguridad informática', d: 'normal', q: '¿Qué malware parece un programa legítimo pero oculta funciones maliciosas?', o: ['Troyano', 'Parche', 'Driver', 'Plugin'], a: 0 },
+    { c: 'Seguridad informática', d: 'normal', q: '¿Qué red privada cifra tu conexión al usar Wi-Fi público?', o: ['VPN', 'LAN', 'NFC', 'GPS'], a: 0 },
+    { c: 'Seguridad informática', d: 'dificil', q: '¿Qué técnica manipula psicológicamente a personas para que revelen información confidencial?', o: ['Ingeniería social', 'Fuerza bruta', 'Fragmentación', 'Virtualización'], a: 0 },
+    { c: 'Seguridad informática', d: 'dificil', q: '¿Qué ataque satura un servidor con millones de peticiones para dejarlo inaccesible?', o: ['DDoS', 'SQL Injection', 'XSS', 'Keylogger'], a: 0 },
+    { c: 'Seguridad informática', d: 'dificil', q: '¿Cómo se llama el software que registra todas las pulsaciones del teclado?', o: ['Keylogger', 'Rootkit', 'Spyware visual', 'Botnet'], a: 0 },
+    { c: 'Seguridad informática', d: 'dificil', q: '¿Qué función matemática genera una huella digital única de tamaño fijo para verificar archivos?', o: ['Función Hash (SHA-256)', 'Algoritmo de ordenación', 'Renderizado 3D', 'Bucle infinito'], a: 0 },
+
+    // 8. CULTURA DIGITAL (13)
+    { c: 'Cultura digital', d: 'facil', q: '¿Quién es considerada la primera programadora de la historia?', o: ['Ada Lovelace', 'Marie Curie', 'Rosalind Franklin', 'Margaret Thatcher'], a: 0 },
+    { c: 'Cultura digital', d: 'facil', q: '¿Qué significan las siglas IA?', o: ['Inteligencia Artificial', 'Internet Avanzado', 'Interfaz Automática', 'Informática Aplicada'], a: 0 },
+    { c: 'Cultura digital', d: 'facil', q: '¿Qué empresa creó el sistema operativo Android?', o: ['Google (adquirido en 2005)', 'Apple', 'Microsoft', 'IBM'], a: 0 },
+    { c: 'Cultura digital', d: 'facil', q: '¿Cómo se llama el conjunto de rastros de actividad que dejas al navegar por Internet?', o: ['Huella digital', 'Memoria caché', 'Dirección MAC', 'Código fuente'], a: 0 },
+    { c: 'Cultura digital', d: 'normal', q: '¿Quién creó la World Wide Web (WWW) en el CERN en 1989?', o: ['Tim Berners-Lee', 'Bill Gates', 'Steve Jobs', 'Elon Musk'], a: 0 },
+    { c: 'Cultura digital', d: 'normal', q: '¿Qué licencias permiten compartir obras digitales indicando autoría y condiciones?', o: ['Creative Commons', 'Patente industrial', 'Secreto comercial', 'Copyright estricto'], a: 0 },
+    { c: 'Cultura digital', d: 'normal', q: '¿Qué matemático británico diseñó la máquina que descifró Enigma en la II Guerra Mundial?', o: ['Alan Turing', 'Isaac Newton', 'Charles Babbage', 'Nikola Tesla'], a: 0 },
+    { c: 'Cultura digital', d: 'normal', q: '¿Cómo se llaman las noticias falsas difundidas deliberadamente en redes sociales?', o: ['Fake news / Bulos', 'Podcasts', 'Webinars', 'Feeds'], a: 0 },
+    { c: 'Cultura digital', d: 'normal', q: '¿Qué tecnología permite superponer elementos virtuales sobre la imagen real de una cámara?', o: ['Realidad Aumentada (RA)', 'Realidad Virtual pura', 'Impresión 3D', 'Streaming'], a: 0 },
+    { c: 'Cultura digital', d: 'dificil', q: '¿Qué ley enunció que el número de transistores en un microprocesador se duplica cada ~2 años?', o: ['Ley de Moore', 'Ley de Ohm', 'Ley de Murphy', 'Ley de Faraday'], a: 0 },
+    { c: 'Cultura digital', d: 'dificil', q: '¿Cómo se llamó la red precursora de Internet creada en 1969?', o: ['ARPANET', 'ETHERNET', 'INTRANET', 'SKYNET'], a: 0 },
+    { c: 'Cultura digital', d: 'dificil', q: '¿Qué ingeniero estadounidense inventó el ratón de ordenador en los años 60?', o: ['Douglas Engelbart', 'Dennis Ritchie', 'Ken Thompson', 'Vint Cerf'], a: 0 },
+    { c: 'Cultura digital', d: 'dificil', q: '¿Qué prueba evalúa si una máquina puede exhibir un comportamiento inteligente indistinguible del humano?', o: ['Test de Turing', 'Test de estrés', 'Benchmark GPU', 'Prueba Ping'], a: 0 }
+  ];
+
+  let pos1, pos2, pool, currentQ, activeResponder, lockedOutPlayer, answerTimer, qNumber;
+  const GOAL_STEPS = 10;
+
+  function init(diff) {
+    pos1 = 0;
+    pos2 = 0;
+    qNumber = 0;
+    let filtered = QUESTIONS_BANK.filter(item => {
+      if (diff === 'facil') return item.d === 'facil' || item.d === 'normal';
+      if (diff === 'normal') return true;
+      return item.d === 'normal' || item.d === 'dificil';
+    });
+    pool = [...filtered].sort(() => Math.random() - 0.5);
+
+    updateTrackUI();
+    nextQuestion();
+  }
+
+  function updateTrackUI() {
+    const pct1 = 2 + (pos1 / GOAL_STEPS) * 78;
+    const pct2 = 2 + (pos2 / GOAL_STEPS) * 78;
+    const r1 = document.getElementById('racerP1');
+    const r2 = document.getElementById('racerP2');
+    if (r1) {
+      r1.style.left = `${pct1}%`;
+      r1.innerHTML = `🔵 <span id="racerP1Label">${App.getP1Name()}</span> (${pos1}/${GOAL_STEPS})`;
+    }
+    if (r2) {
+      r2.style.left = `${pct2}%`;
+      r2.innerHTML = `🔴 <span id="racerP2Label">${App.getP2Name()}</span> (${pos2}/${GOAL_STEPS})`;
+    }
+    GameManager.updateHUD(`${pos1}/10`, `${pos2}/10`, 'META: 10 PTS');
+  }
+
+  function nextQuestion() {
+    if (pool.length === 0) {
+      pool = [...QUESTIONS_BANK].sort(() => Math.random() - 0.5);
+    }
+    currentQ = pool.pop();
+    qNumber++;
+    activeResponder = null;
+    lockedOutPlayer = null;
+    answerTimer = 0;
+
+    document.getElementById('quizRoundInfo').textContent = `PREGUNTA #${qNumber} (Banco: ${QUESTIONS_BANK.length} retos)`;
+    document.getElementById('quizCategory').textContent = `📚 ${currentQ.c.toUpperCase()} (${currentQ.d.toUpperCase()})`;
+    document.getElementById('quizTimer').textContent = 'ESPERANDO PULSADOR...';
+    document.getElementById('quizQuestionText').textContent = currentQ.q;
+
+    const banner = document.getElementById('quizBuzzBanner');
+    banner.style.background = 'rgba(255, 255, 255, 0.08)';
+    banner.style.borderColor = 'rgba(255, 255, 255, 0.2)';
+    banner.innerHTML = `¡Pulsa <span class="key-cap">A</span> (${App.getP1Name()}) o <span class="key-cap">L</span> (${App.getP2Name()}) para pedir turno!`;
+
+    const keysHint = ['1', '2', '3', '4'];
+    currentQ.o.forEach((optText, idx) => {
+      const btn = document.getElementById(`qOpt${idx}`);
+      btn.className = 'quiz-opt-btn';
+      btn.disabled = true;
+      btn.innerHTML = `<span class="key-cap">${keysHint[idx]}</span> ${optText}`;
+    });
+  }
+
+  function handleKey(code) {
+    if (!currentQ) return;
+    if (activeResponder === null) {
+      if (code === 'KeyA' && lockedOutPlayer !== 1) {
+        claimTurn(1);
+      } else if (code === 'KeyL' && lockedOutPlayer !== 2) {
+        claimTurn(2);
+      }
+      return;
+    }
+
+    const map = {
+      Digit1: 0, Numpad1: 0,
+      Digit2: 1, Numpad2: 1,
+      Digit3: 2, Numpad3: 2,
+      Digit4: 3, Numpad4: 3
+    };
+    if (code in map) {
+      selectOption(map[code]);
+    }
+  }
+
+  function claimTurn(playerNum) {
+    activeResponder = playerNum;
+    answerTimer = 5.0;
+    SoundFX.beep();
+
+    const banner = document.getElementById('quizBuzzBanner');
+    const name = playerNum === 1 ? App.getP1Name() : App.getP2Name();
+    const color = playerNum === 1 ? 'var(--p1-color)' : 'var(--p2-color)';
+    banner.style.borderColor = color;
+    banner.style.background = playerNum === 1 ? 'rgba(0,243,255,0.18)' : 'rgba(255,0,85,0.18)';
+    banner.innerHTML = `⚡ TURNO DE <strong>${name}</strong> — ¡Elige respuesta (1-4 o clic) en 5 segundos!`;
+
+    for (let i = 0; i < 4; i++) {
+      document.getElementById(`qOpt${i}`).disabled = false;
+    }
+  }
+
+  function selectOption(idx) {
+    if (activeResponder === null) return;
+    const responder = activeResponder;
+    activeResponder = null;
+
+    for (let i = 0; i < 4; i++) {
+      document.getElementById(`qOpt${i}`).disabled = true;
+    }
+
+    const btn = document.getElementById(`qOpt${idx}`);
+    if (idx === currentQ.a) {
+      btn.classList.add('correct');
+      SoundFX.goal();
+      if (responder === 1) pos1 = Math.min(GOAL_STEPS, pos1 + 2);
+      else pos2 = Math.min(GOAL_STEPS, pos2 + 2);
+      updateTrackUI();
+
+      document.getElementById('quizBuzzBanner').innerHTML = `✅ ¡CORRECTO! +2 casillas para ${responder === 1 ? App.getP1Name() : App.getP2Name()}.`;
+
+      if (pos1 >= GOAL_STEPS) {
+        setTimeout(() => GameManager.endMatch(1, `¡${App.getP1Name()} cruzó la meta del conocimiento!`), 700);
+        return;
+      }
+      if (pos2 >= GOAL_STEPS) {
+        setTimeout(() => GameManager.endMatch(2, `¡${App.getP2Name()} cruzó la meta del conocimiento!`), 700);
+        return;
+      }
+      setTimeout(() => { if (GameManager.isRunning('quiz')) nextQuestion(); }, 1100);
+    } else {
+      btn.classList.add('wrong');
+      SoundFX.wrong();
+      if (responder === 1) pos1 = Math.max(0, pos1 - 1);
+      else pos2 = Math.max(0, pos2 - 1);
+      updateTrackUI();
+
+      if (lockedOutPlayer === null) {
+        lockedOutPlayer = responder;
+        const other = responder === 1 ? 2 : 1;
+        const otherName = other === 1 ? App.getP1Name() : App.getP2Name();
+        const keyHint = other === 1 ? 'A' : 'L';
+        document.getElementById('quizBuzzBanner').innerHTML =
+          `❌ ¡Fallo! -1 casilla. ¡Rebote para <strong>${otherName}</strong>! Pulsa <span class="key-cap">${keyHint}</span> para responder.`;
+      } else {
+        document.getElementById(`qOpt${currentQ.a}`).classList.add('correct');
+        document.getElementById('quizBuzzBanner').innerHTML =
+          `💡 Ambos fallaron. Respuesta correcta: <strong>${currentQ.o[currentQ.a]}</strong>`;
+        setTimeout(() => { if (GameManager.isRunning('quiz')) nextQuestion(); }, 1600);
+      }
+    }
+  }
+
+  function update(dt) {
+    if (activeResponder !== null) {
+      answerTimer -= dt;
+      document.getElementById('quizTimer').textContent = `⏳ TIEMPO: ${Math.max(0, answerTimer).toFixed(1)}s`;
+      if (answerTimer <= 0) {
+        const wrongIdx = (currentQ.a + 1) % 4;
+        selectOption(wrongIdx);
+      }
+    }
+  }
+
+  return { init, handleKey, selectOption, update };
+})();
+
+/* ============================================================================
+11. GESTOR CENTRALIZADO DE ESTADOS Y BUCLE PRINCIPAL (GameManager)
+   ============================================================================ */
+const GameManager = (() => {
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+
+  let currentGameId = null;
+  let state = 'idle';
+  let rafId = null;
+  let lastTime = 0;
+  let keys = {};
+  let countdownTimer = null;
+
+  const GAME_META = {
+    tron: {
+      title: '1. ESTELAS DE LUZ',
+      objective: 'Conduce tu moto de luz sin chocar contra los bordes, tu propia estela ni la estela de tu rival. ¡El último en pie gana!',
+      p1: '<span class="key-cap">W</span> <span class="key-cap">A</span> <span class="key-cap">S</span> <span class="key-cap">D</span> para girar en 90°.',
+      p2: '<span class="key-cap">↑</span> <span class="key-cap">←</span> <span class="key-cap">↓</span> <span class="key-cap">→</span> para girar en 90°.'
+    },
+    territory: {
+      title: '2. CONQUISTA DEL TERRITORIO',
+      objective: 'Pinta el mayor porcentaje posible del tablero durante 60 segundos. Recoge potenciadores (3x3, Borrador, Velocidad, Escudo y Bomba).',
+      p1: '<span class="key-cap">W</span> <span class="key-cap">A</span> <span class="key-cap">S</span> <span class="key-cap">D</span> para moverte y pintar.',
+      p2: '<span class="key-cap">↑</span> <span class="key-cap">←</span> <span class="key-cap">↓</span> <span class="key-cap">→</span> para moverte y pintar.'
+    },
+    tanks: {
+      title: '3. TANQUES CON REBOTE',
+      objective: 'Destruye al tanque enemigo (3 vidas) aprovechando los rebotes de tus disparos en las paredes. ¡Cuidado con tus propios proyectiles!',
+      p1: '<span class="key-cap">W</span><span class="key-cap">S</span> avanzar/retroceder, <span class="key-cap">A</span><span class="key-cap">D</span> girar, <span class="key-cap">Q</span> o <span class="key-cap">ESPACIO</span> disparar.',
+      p2: '<span class="key-cap">↑</span><span class="key-cap">↓</span> avanzar/retroceder, <span class="key-cap">←</span><span class="key-cap">→</span> girar, <span class="key-cap">ENTER</span> o <span class="key-cap">CTRL DER.</span> disparar.'
+    },
+    hockey: {
+      title: '4. HOCKEY DE MESA',
+      objective: 'Golpea el disco hacia la portería contraria evitando los obstáculos móviles. ¡El primero que marque 5 goles gana!',
+      p1: '<span class="key-cap">W</span> <span class="key-cap">A</span> <span class="key-cap">S</span> <span class="key-cap">D</span> para mover tu paleta.',
+      p2: '<span class="key-cap">↑</span> <span class="key-cap">←</span> <span class="key-cap">↓</span> <span class="key-cap">→</span> para mover tu paleta.'
+    },
+    sumo: {
+      title: '5. SUMO ARENA',
+      objective: 'Empuja a tu oponente fuera de la plataforma circular antes de que se encoja. Usa la embestida para dar un golpe de fuerza (recarga 3s).',
+      p1: '<span class="key-cap">W</span><span class="key-cap">A</span><span class="key-cap">S</span><span class="key-cap">D</span> moverse | <span class="key-cap">Q</span> o <span class="key-cap">ESPACIO</span> embestida.',
+      p2: '<span class="key-cap">↑</span><span class="key-cap">←</span><span class="key-cap">↓</span><span class="key-cap">→</span> moverse | <span class="key-cap">ENTER</span> o <span class="key-cap">CTRL DER.</span> embestida.'
+    },
+    quiz: {
+      title: '6. DUELO DE CEREBROS',
+      objective: 'Carrera mental de 10 casillas. Pulsa tu tecla antes que tu rival para responder en 5 segundos: +2 si aciertas, -1 si fallas (con rebote al rival).',
+      p1: 'Pulsador: <span class="key-cap">A</span> | Responder: <span class="key-cap">1</span> <span class="key-cap">2</span> <span class="key-cap">3</span> <span class="key-cap">4</span> o clic.',
+      p2: 'Pulsador: <span class="key-cap">L</span> | Responder: <span class="key-cap">1</span> <span class="key-cap">2</span> <span class="key-cap">3</span> <span class="key-cap">4</span> o clic.'
+    }
+  };
+
+  function hideAllOverlays() {
+    document.querySelectorAll('.arena-overlay').forEach(el => el.classList.remove('active'));
+  }
+
+  function showOverlay(id) {
+    hideAllOverlays();
+    const el = document.getElementById(id);
+    if (el) el.classList.add('active');
+  }
+
+  function stopLoop() {
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    if (countdownTimer) {
+      clearInterval(countdownTimer);
+      countdownTimer = null;
+    }
+  }
+
+  function loadGame(gameId) {
+    stopLoop();
+    keys = {};
+    currentGameId = gameId;
+    state = 'instructions';
+
+    const meta = GAME_META[gameId];
+    document.getElementById('arenaGameTitle').textContent = meta.title;
+    document.getElementById('hudP1Name').textContent = App.getP1Name();
+    document.getElementById('hudP2Name').textContent = App.getP2Name();
+
+    document.getElementById('instTitle').textContent = meta.title;
+    document.getElementById('instObjective').textContent = meta.objective;
+    document.getElementById('instP1Controls').innerHTML = meta.p1;
+    document.getElementById('instP2Controls').innerHTML = meta.p2;
+
+    const quizBox = document.getElementById('quizContainer');
+    if (gameId === 'quiz') {
+      canvas.style.display = 'none';
+      quizBox.classList.add('active');
+    } else {
+      quizBox.classList.remove('active');
+      canvas.style.display = 'block';
+    }
+
+    initCurrentEngine();
+    if (gameId !== 'quiz') drawCurrentEngine();
+    showOverlay('overlay-instructions');
+  }
+
+  function initCurrentEngine() {
+    const diff = App.getDifficulty();
+    if (currentGameId === 'tron') TronGame.init(canvas, diff);
+    else if (currentGameId === 'territory') TerritoryGame.init(canvas, diff);
+    else if (currentGameId === 'tanks') TanksGame.init(canvas, diff);
+    else if (currentGameId === 'hockey') HockeyGame.init(canvas, diff);
+    else if (currentGameId === 'sumo') SumoGame.init(canvas, diff);
+    else if (currentGameId === 'quiz') QuizGame.init(diff);
+  }
+
+  function drawCurrentEngine() {
+    if (currentGameId === 'tron') TronGame.draw(ctx, canvas);
+    else if (currentGameId === 'territory') TerritoryGame.draw(ctx, canvas);
+    else if (currentGameId === 'tanks') TanksGame.draw(ctx, canvas);
+    else if (currentGameId === 'hockey') HockeyGame.draw(ctx, canvas);
+    else if (currentGameId === 'sumo') SumoGame.draw(ctx, canvas);
+  }
+
+  function startCountdown() {
+    stopLoop();
+    // Quitar foco de botones para que Espacio o Enter no reactiven el overlay
+    if (document.activeElement && document.activeElement.blur) {
+      document.activeElement.blur();
+    }
+    initCurrentEngine();
+    if (currentGameId !== 'quiz') drawCurrentEngine();
+    state = 'countdown';
+    showOverlay('overlay-countdown');
+
+    const steps = ['3', '2', '1', '¡YA!'];
+    let i = 0;
+    const label = document.getElementById('countdownText');
+    label.textContent = steps[0];
+    SoundFX.beep();
+
+    countdownTimer = setInterval(() => {
+      i++;
+      if (i < steps.length) {
+        label.textContent = steps[i];
+        label.style.animation = 'none';
+        void label.offsetWidth;
+        label.style.animation = 'pulseScale 0.6s ease';
+        if (i === 3) SoundFX.go(); else SoundFX.beep();
+      } else {
+        clearInterval(countdownTimer);
+        countdownTimer = null;
+        hideAllOverlays();
+        state = 'playing';
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(loop);
+      }
+    }, 650);
+  }
+
+  function loop(now) {
+    if (state !== 'playing') return;
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+
+    if (currentGameId === 'tron') {
+      TronGame.update(dt);
+      if (state === 'playing') TronGame.draw(ctx, canvas);
+    } else if (currentGameId === 'territory') {
+      TerritoryGame.update(dt, keys);
+      if (state === 'playing') TerritoryGame.draw(ctx, canvas);
+    } else if (currentGameId === 'tanks') {
+      TanksGame.update(dt, keys, canvas);
+      if (state === 'playing') TanksGame.draw(ctx, canvas);
+    } else if (currentGameId === 'hockey') {
+      HockeyGame.update(dt, keys, canvas);
+      if (state === 'playing') HockeyGame.draw(ctx, canvas);
+    } else if (currentGameId === 'sumo') {
+      SumoGame.update(dt, keys, canvas);
+      if (state === 'playing') SumoGame.draw(ctx, canvas);
+    } else if (currentGameId === 'quiz') {
+      QuizGame.update(dt);
+    }
+
+    if (state === 'playing') {
+      rafId = requestAnimationFrame(loop);
+    }
+  }
+
+  function togglePause() {
+    if (state === 'playing') {
+      state = 'paused';
+      if (rafId) cancelAnimationFrame(rafId);
+      showOverlay('overlay-pause');
+    } else if (state === 'paused') {
+      hideAllOverlays();
+      state = 'playing';
+      lastTime = performance.now();
+      rafId = requestAnimationFrame(loop);
+    }
+  }
+
+  function restartCurrentGame() {
+    if (!currentGameId) return;
+    startCountdown();
+  }
+
+  function endMatch(winnerIndex, reasonText) {
+    if (state === 'gameover') return;
+    state = 'gameover';
+    stopLoop();
+    SoundFX.win();
+
+    const p1Name = App.getP1Name();
+    const p2Name = App.getP2Name();
+    const p1Email = AccountManager.getP1Email();
+    const p2Email = AccountManager.getP2Email();
+    const badges = StatsManager.recordMatch(p1Name, p2Name, winnerIndex, currentGameId, p1Email, p2Email);
+    AccountManager.restoreLinks();
+
+    const titleEl = document.getElementById('winnerTitle');
+    const subEl = document.getElementById('winnerSubtitle');
+    const trophyEl = document.getElementById('winnerTrophy');
+
+    if (winnerIndex === 0) {
+      trophyEl.textContent = '🤝';
+      titleEl.textContent = '¡EMPATE EN LA ARENA!';
+      titleEl.style.color = 'var(--neon-yellow)';
+      subEl.textContent = `${reasonText} (+1 punto para cada jugador)`;
+    } else {
+      const winnerName = winnerIndex === 1 ? p1Name : p2Name;
+      trophyEl.textContent = '🏆';
+      titleEl.textContent = `¡VICTORIA DE ${winnerName.toUpperCase()}!`;
+      titleEl.style.color = winnerIndex === 1 ? 'var(--p1-color)' : 'var(--p2-color)';
+      subEl.textContent = `${reasonText} (+3 puntos en la clasificación)`;
+      TournamentManager.reportMatchResult(winnerName);
+    }
+
+    const badgeNotice = document.getElementById('unlockedBadgesNotice');
+    badgeNotice.textContent = badges.length > 0 ? `🎖️ ¡Nueva insignia!: ${badges.join(' | ')}` : '';
+
+    showOverlay('overlay-gameover');
+  }
+
+  function updateHUD(s1, s2, centerText) {
+    document.getElementById('hudP1Score').textContent = s1;
+    document.getElementById('hudP2Score').textContent = s2;
+    if (centerText) document.getElementById('hudCenterInfo').textContent = centerText;
+  }
+
+  window.addEventListener('keydown', (e) => {
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'ControlRight'].includes(e.code)) {
+      if (document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+      }
+    }
+    if (e.repeat) return;
+    keys[e.code] = true;
+
+    if (state === 'playing') {
+      if (currentGameId === 'tron') TronGame.handleKey(e.code);
+      else if (currentGameId === 'tanks') TanksGame.handleKey(e.code);
+      else if (currentGameId === 'sumo') SumoGame.handleKey(e.code, keys);
+      else if (currentGameId === 'quiz') QuizGame.handleKey(e.code);
+    }
+  });
+
+  window.addEventListener('keyup', (e) => {
+    keys[e.code] = false;
+  });
+
+  return {
+    loadGame,
+    startCountdown,
+    togglePause,
+    restartCurrentGame,
+    endMatch,
+    updateHUD,
+    stopLoop,
+    getCurrentGameId: () => currentGameId,
+    isRunning: (id) => state === 'playing' && currentGameId === id
+  };
+})();
+
+/* ============================================================================
+12. CONTROLADOR PRINCIPAL DE NAVEGACIÓN Y CONFIGURACIÓN (App)
+   ============================================================================ */
+const App = (() => {
+  let difficulty = 'normal';
+  const GAME_ORDER = ['tron', 'territory', 'tanks', 'hockey', 'sumo', 'quiz'];
+
+  const DIFF_TEXT = {
+    facil: 'Modo Fácil: Velocidad moderada, mayor margen de reacción, menos obstáculos y más potenciadores.',
+    normal: 'Modo Normal: Velocidad estándar, obstáculos equilibrados y reglas clásicas.',
+    dificil: 'Modo Difícil: Máxima velocidad, menos tiempo de reacción, más obstáculos y mayor exigencia.'
+  };
+
+  function showScreen(screenName) {
+    if (screenName !== 'arena') {
+      GameManager.stopLoop();
+    }
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(`screen-${screenName}`).classList.add('active');
+
+    if (screenName === 'leaderboard') StatsManager.renderLeaderboard();
+    if (screenName === 'stats') StatsManager.renderStats();
+    if (screenName === 'tournament') TournamentManager.render();
+  }
+
+  function setDifficulty(diff) {
+    difficulty = diff;
+    document.querySelectorAll('.diff-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.diff === diff);
+    });
+    document.getElementById('diffDescription').textContent = DIFF_TEXT[diff];
+    SoundFX.beep();
+  }
+
+  function launchGame(gameId) {
+    showScreen('arena');
+    GameManager.loadGame(gameId);
+  }
+
+  function quickRandomGame() {
+    const pick = GAME_ORDER[Math.floor(Math.random() * GAME_ORDER.length)];
+    launchGame(pick);
+  }
+
+  function nextGame() {
+    const curr = GameManager.getCurrentGameId();
+    const idx = GAME_ORDER.indexOf(curr);
+    const next = GAME_ORDER[(idx + 1) % GAME_ORDER.length];
+    launchGame(next);
+  }
+
+  function exitToMenu() {
+    GameManager.stopLoop();
+    showScreen('menu');
+  }
+
+  return {
+    showScreen,
+    setDifficulty,
+    getDifficulty: () => difficulty,
+    getP1Name: () => document.getElementById('inputP1').value.trim() || 'Jugador 1',
+    getP2Name: () => document.getElementById('inputP2').value.trim() || 'Jugador 2',
+    launchGame,
+    quickRandomGame,
+    nextGame,
+    exitToMenu
+  };
+})();
+
+// Inicializar vinculaciones guardadas y cuadro de torneo por defecto
+AccountManager.restoreLinks();
+TournamentManager.createBracket();
+</script>
+
+
+</body></html>

@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cuadro de Torneo Sin Exentos (Con Repesca) — Estilo Mundial</title>
+<style>
+  :root {
+    --bg-dark: #070812;
+    --bg-panel: #0e1226;
+    --bg-card: #141a36;
+    --cyan: #00f3ff;
+    --pink: #ff0055;
+    --yellow: #ffe600;
+    --green: #00ff88;
+    --purple: #b829ff;
+    --text-main: #f0f4ff;
+    --text-muted: #8b95c9;
+    --border-line: rgba(0, 243, 255, 0.28);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: var(--bg-dark);
+    background-image:
+      radial-gradient(circle at 12% 15%, rgba(0, 243, 255, 0.08) 0%, transparent 40%),
+      radial-gradient(circle at 88% 85%, rgba(255, 0, 85, 0.08) 0%, transparent 40%),
+      linear-gradient(rgba(18, 22, 50, 0.35) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(18, 22, 50, 0.35) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 34px 34px, 34px 34px;
+    color: var(--text-main);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    background: rgba(10, 12, 28, 0.94);
+    border-bottom: 2px solid var(--border-line);
+    padding: 14px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+
+  .title-block h1 {
+    font-size: 1.38rem;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    background: linear-gradient(90deg, var(--cyan), #ffffff 50%, var(--pink));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .title-block p {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .btn {
+    border: 2px solid var(--cyan);
+    background: rgba(0, 243, 255, 0.12);
+    color: #fff;
+    padding: 8px 13px;
+    border-radius: 8px;
+    font-weight: 800;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .btn:hover {
+    background: var(--cyan);
+    color: #050711;
+    box-shadow: 0 0 14px rgba(0, 243, 255, 0.45);
+  }
+
+  .btn-yellow {
+    border-color: var(--yellow);
+    background: rgba(255, 230, 0, 0.12);
+  }
+  .btn-yellow:hover {
+    background: var(--yellow);
+    color: #050711;
+  }
+
+  .btn-green {
+    border-color: var(--green);
+    background: rgba(0, 255, 136, 0.12);
+  }
+  .btn-green:hover {
+    background: var(--green);
+    color: #050711;
+  }
+
+  .btn-pink {
+    border-color: var(--pink);
+    background: rgba(255, 0, 85, 0.12);
+  }
+  .btn-pink:hover {
+    background: var(--pink);
+    color: #fff;
+  }
+
+  .helper-bar {
+    background: rgba(14, 18, 38, 0.88);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 8px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .helper-bar strong {
+    color: var(--yellow);
+  }
+
+  /* SECCIÓN SUPERIOR DE REPESCA (Cuando N no es potencia de 2) */
+  .repechage-section {
+    background: linear-gradient(135deg, rgba(24, 16, 48, 0.94), rgba(14, 18, 38, 0.94));
+    border-bottom: 2px solid var(--purple);
+    padding: 16px 24px;
+    display: none;
+  }
+
+  .repechage-section.active {
+    display: block;
+  }
+
+  .repechage-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .repechage-title {
+    font-size: 0.95rem;
+    font-weight: 900;
+    color: #e082ff;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .repechage-sub {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .repechage-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+  }
+
+  .rep-card {
+    background: var(--bg-card);
+    border: 1.5px solid var(--purple);
+    border-radius: 10px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    box-shadow: 0 4px 16px rgba(184, 41, 255, 0.16);
+  }
+
+  .rep-tag {
+    font-size: 0.68rem;
+    font-weight: 800;
+    color: #e082ff;
+    display: flex;
+    justify-content: space-between;
+    padding: 0 3px;
+  }
+
+  /* Contenedor horizontal del cuadro estilo Mundial */
+  .bracket-wrapper {
+    flex: 1;
+    overflow-x: auto;
+    padding: 20px 18px 34px;
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+  }
+
+  .worldcup-board {
+    display: grid;
+    gap: 16px;
+    width: 100%;
+    max-width: 1920px;
+    align-items: stretch;
+  }
+
+  .round-col {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .round-header {
+    text-align: center;
+    padding: 7px 6px;
+    border-radius: 8px;
+    font-size: 0.76rem;
+    font-weight: 900;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .left-side .round-header {
+    color: var(--cyan);
+    border-color: rgba(0, 243, 255, 0.35);
+  }
+
+  .right-side .round-header {
+    color: var(--pink);
+    border-color: rgba(255, 0, 85, 0.35);
+  }
+
+  .center-col .round-header {
+    color: var(--yellow);
+    border-color: rgba(255, 230, 0, 0.5);
+    background: rgba(255, 230, 0, 0.08);
+  }
+
+  .matches-stack {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    gap: 10px;
+  }
+
+  .match-box {
+    background: var(--bg-card);
+    border: 1.5px solid rgba(255, 255, 255, 0.14);
+    border-radius: 9px;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+    position: relative;
+    transition: border-color 0.2s;
+  }
+
+  .left-side .match-box {
+    border-left: 3px solid var(--cyan);
+  }
+
+  .right-side .match-box {
+    border-right: 3px solid var(--pink);
+  }
+
+  .match-box.final-box {
+    border: 2px solid var(--yellow);
+    background: linear-gradient(145deg, #171d3d, #241538);
+    padding: 10px;
+    box-shadow: 0 0 25px rgba(255, 230, 0, 0.18);
+  }
+
+  .match-tag {
+    font-size: 0.64rem;
+    font-weight: 800;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+    padding: 0 3px;
+  }
+
+  .slot-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: #0a0d1f;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 6px;
+    padding: 3px 5px;
+    transition: all 0.15s;
+  }
+
+  .slot-row:focus-within {
+    border-color: var(--cyan);
+    box-shadow: 0 0 8px rgba(0, 243, 255, 0.25);
+  }
+
+  .slot-row.is-winner {
+    border-color: var(--green);
+    background: rgba(0, 255, 136, 0.12);
+  }
+
+  .slot-row.is-rep-target {
+    border-color: rgba(184, 41, 255, 0.65);
+    background: rgba(184, 41, 255, 0.08);
+  }
+
+  .slot-num {
+    font-size: 0.64rem;
+    font-weight: 800;
+    color: var(--text-muted);
+    min-width: 22px;
+    text-align: center;
+  }
+
+  .slot-input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    color: #fff;
+    font-size: 0.82rem;
+    font-weight: 600;
+    outline: none;
+    padding: 3px 2px;
+  }
+
+  .slot-input::placeholder {
+    color: rgba(184, 149, 235, 0.55);
+    font-weight: 500;
+    font-size: 0.72rem;
+  }
+
+  .advance-btn {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: var(--text-muted);
+    border-radius: 5px;
+    width: 24px;
+    height: 22px;
+    font-size: 0.72rem;
+    font-weight: 900;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: 0.15s;
+  }
+
+  .advance-btn:hover {
+    background: var(--green);
+    color: #050711;
+    border-color: var(--green);
+  }
+
+  .slot-row.is-winner .advance-btn {
+    background: var(--green);
+    color: #050711;
+    border-color: var(--green);
+  }
+
+  .center-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .center-stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 18px;
+  }
+
+  .trophy-card {
+    text-align: center;
+    background: radial-gradient(circle at top, rgba(255, 230, 0, 0.16), rgba(14, 18, 38, 0.92));
+    border: 2px solid var(--yellow);
+    border-radius: 14px;
+    padding: 16px 12px;
+    box-shadow: 0 0 30px rgba(255, 230, 0, 0.15);
+  }
+
+  .trophy-icon {
+    font-size: 2.8rem;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .champion-box {
+    margin-top: 10px;
+    background: #070916;
+    border: 2px solid var(--green);
+    border-radius: 9px;
+    padding: 8px;
+  }
+
+  .champion-label {
+    font-size: 0.68rem;
+    font-weight: 900;
+    letter-spacing: 1.2px;
+    color: var(--green);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .champion-input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: var(--yellow);
+    font-size: 1.05rem;
+    font-weight: 900;
+    text-align: center;
+    outline: none;
+  }
+
+  /* Modal Lista Rápida */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 6, 16, 0.88);
+    backdrop-filter: blur(5px);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+    padding: 20px;
+  }
+  .modal-backdrop.active {
+    display: flex;
+  }
+  .modal-box {
+    background: var(--bg-panel);
+    border: 2px solid var(--cyan);
+    border-radius: 14px;
+    max-width: 560px;
+    width: 100%;
+    padding: 22px;
+    box-shadow: 0 0 35px rgba(0, 243, 255, 0.25);
+  }
+  .names-textarea {
+    width: 100%;
+    height: 220px;
+    background: #070916;
+    border: 1.5px solid #354180;
+    border-radius: 8px;
+    color: #fff;
+    padding: 10px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    margin: 10px 0;
+    resize: vertical;
+  }
+
+  .live-preview-pill {
+    display: block;
+    background: rgba(0, 255, 136, 0.12);
+    border: 1px solid rgba(0, 255, 136, 0.4);
+    color: var(--green);
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 8px 11px;
+    border-radius: 7px;
+    margin-bottom: 8px;
+    line-height: 1.4;
+  }
+
+  @media print {
+    body {
+      background: #fff !important;
+      color: #000 !important;
+    }
+    header, .helper-bar, .advance-btn {
+      display: none !important;
+    }
+    .repechage-section {
+      background: #f4f4f4 !important;
+      border-bottom: 1px solid #333 !important;
+    }
+    .bracket-wrapper {
+      overflow: visible !important;
+      padding: 8px 0 !important;
+    }
+    .worldcup-board {
+      min-width: 100% !important;
+      gap: 6px !important;
+    }
+    .match-box, .trophy-card, .rep-card {
+      background: #fff !important;
+      border: 1px solid #333 !important;
+      box-shadow: none !important;
+    }
+    .slot-row {
+      background: #f7f7f7 !important;
+      border: 1px solid #999 !important;
+    }
+    .slot-input, .champion-input, .round-header, .repechage-title {
+      color: #000 !important;
+      -webkit-text-fill-color: #000 !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title-block">
+    <h1>🏆 Cuadro de Torneo — Cero Exentos (Con Repesca)</h1>
+    <p id="subtitleInfo">26 alumnos: 10 partidos de Repesca → Cuadro principal de 16 (16avos → Octavos → Semifinal A → Gran Final) • 0 exentos</p>
+  </div>
+
+  <div class="toolbar">
+    <button class="btn" onclick="openBulkModal()">📋 Pegar Lista de Alumnos</button>
+    <button class="btn btn-yellow" onclick="shuffleAllPlayers()">🎲 Sortear Emparejamientos</button>
+    <button class="btn" onclick="window.print()">🖨️ Imprimir</button>
+    <button class="btn btn-pink" onclick="resetBracket()">🗑️ Limpiar Todo</button>
+  </div>
+</header>
+
+<div class="helper-bar">
+  <div>
+    💡 <strong>Sistema Sin Exentos:</strong> Con <strong>26 alumnos</strong>, nadie pasa gratis: <strong>20 alumnos</strong> juegan 10 partidos de repesca previa y los <strong>10 ganadores</strong> se unen a los otros <strong>6 alumnos</strong> para formar unos <strong>Octavos de Final (16)</strong> completos (8 en cada cuadrante).
+  </div>
+  <div id="countIndicator"><strong>0 / 26</strong> alumnos colocados • <strong>0 exentos</strong> (10 partidos de repesca)</div>
+</div>
+
+<!-- ZONA DE REPESCA / RONDA PREVIA (Solo aparece si N no es potencia de 2) -->
+<section class="repechage-section active" id="repechageSection">
+  <div class="repechage-header">
+    <div>
+      <div class="repechage-title" id="repechageTitle">⚔️ RONDA PREVIA DE REPESCA (10 partidos • 20 alumnos)</div>
+      <div class="repechage-sub" id="repechageSub">Los 10 ganadores pasan al cuadro principal de 16 plazas junto a los 6 clasificados directos. ¡0 exentos!</div>
+    </div>
+  </div>
+  <div class="repechage-grid" id="repechageGrid"><div class="rep-card"><div class="rep-tag"><span>REPESCA #1</span><span>Pase a → Cuad. A • P1</span></div><div class="slot-row" id="row-REP-0-0"><span class="slot-num">R1</span><input type="text" class="slot-input" id="inp-REP-0-0" placeholder="Alumno repesca..."><button type="button" class="advance-btn" title="Clasificar al cuadro principal (Cuad. A • P1)">⬇</button></div><div class="slot-row" id="row-REP-0-1"><span class="slot-num">R2</span><input type="text" class="slot-input" id="inp-REP-0-1" placeholder="Alumno repesca..."><button type="button" class="advance-btn" title="Clasificar al cuadro principal (Cuad. A • P1)">⬇</button></div></div><div class="rep-card"><div class="rep-tag"><span>REPESCA #2</span><span>Pase a → Cuad. B • P1</span></div><div class="slot-row" id="row-REP-1-0"><span class="slot-num">R3</span><input type="text" class="slot-input" id="inp-REP-1-0" placeholder="Alumno repesca..."><button type="button" class="advance-btn" title="Clasificar al cuadro principal (Cuad. B • P1)">⬇</button></div><div class="slot-row" id="row-REP-1-1"><span class="slot-num">R4</span><input type="text" class="slot-input" id="inp-REP-1-1" placeholder="Alumno repesca..."><button type="button" class="advance-btn" title="Clasificar al cuadro principal (Cuad. B • P1)">⬇</button></div></div><div class="rep-card"><div class="rep-tag"><span>REPESCA #3</span><span>Pase a → Cuad. A • P2</span></div><div class="slot-row" id="row-REP-2-0"><span class="slot-num">R5</span><input type="text" class="slot-input" id="inp-REP-2-0" placeholder="Alumno repesca..."><button type="button" class="advance-btn" title="Clasificar al cuadro principal (Cuad. A • P2)">⬇</button></div><div class="slot-row" id="row-REP-2-1"><span class="slot-num">R6</span><input type="text" class="slot-input" id="inp-REP-2-1" placeholder="Alumno repesca..."><button type="button" class="advance-btn" title="Clasificar al cuadro principal (Cuad. A • P2)">⬇</button></div></div><div class="rep-card"><div class="rep-tag"><span>REPESCA #4</span><span>Pase a → Cuad. B • P2</span></div><div class="slot-row" id="row-REP-3-0"><span class="slot-num">R7</span><input type="text" class="slot-input" id="inp-REP-3-0" placeholder="Alumno repesca..."><button type="button" class="advance-btn" title="Clasificar al cuadro principal (Cuad. B • P2)">⬇</button></div><div class="slot-row" id="row-REP-3-1"><span class="slot-num">R8</span><input type="text" class="slot-input" id="inp-REP-3-1" placeholder="Alumno repesca..."><button type="button" class="advance-btn" title="Clasificar al cuadro principal (Cuad. B • P2)">⬇</button></div></div><div class="rep-card"><div class="rep-tag"><span>REPESCA #5</span><span>Pase a → Cuad. A • P3</span></div><div class="slot-row" id="row-REP-4-0"><span class="slot-num">R9</span><input type="text" class="slot-input" id="inp-REP-4-0" placeholder="Alumno repesca..."><button type="button" class="advance-btn" title="Clasificar al cuadro principal (Cuad. A • P3)">⬇</button></div><div class="slot-row" id="row-REP-4-1"><span class="slot-num">R10</span><input type="text" class="slot-input" id="inp-REP-4-1" placeholder="Alumno repesca..."><button type="button" class="advance-btn" title="Clasificar al cuadro principal (Cuad. A • P3)">⬇</button></div></div><div class="rep-card"><div class="rep-tag"><span>REPESCA #6</span><span>Pase a → Cuad. B • P3</span></div><div class="slot-row" id="row-REP-5-0"><span class="slot-num">R11</span><input type="text" class="slot-input" id="inp-REP-5-0" placeholder="Alumno repesca..."><button type="button" class="advance-btn" title="Clasificar al cuadro principal (Cuad. B • P3)">⬇</button></div><div class="slot-row" id="row-REP-5-1"><span class="slot-num">R12</span><input type="text" class="slot-input" id="inp-REP-5-1" placeholder="Alumno repesca..."><button type="button" class="advance-btn" title="Clasificar al cuadro principal (Cuad. B • P3)">⬇</button></div></div><div class="rep-card"><div class="rep-tag"><span>REPESCA #7</span><span>Pase a → Cuad. A • P4</span></div><div class="slot-row" id="row-REP-6-0"><span class="slot-num">R13</span><input type="text" class="slot-input" id="inp-REP-6-0" placeholder="Alumno repesca..."><button type="button" class="advance-btn" title="Clasificar al cuadro principal (Cuad. A • P4)">⬇</button></div><div class="slot-row" id="row-REP-6-1"><span class="slot-num">R14</span><input type="text" class="slot-input" id="inp-REP-6-1" placeholder="Alumno repesca..."><button type="button" class="advance-btn" title="Clasificar al cuadro principal (Cuad. A • P4)">⬇</button></div></div><div class="rep-card"><div class="rep-tag"><span>REPESCA #8</span><span>Pase a → Cuad. B • P4</span></div><div class="slot-row" id="row-REP-7-0"><span class="slot-num">R15</span><input type="text" class="slot-input" id="inp-REP-7-0" placeholder="Alumno repesca..."><button type="button" class="advance-btn" title="Clasificar al cuadro principal (Cuad. B • P4)">⬇</button></div><div class="slot-row" id="row-REP-7-1"><span class="slot-num">R16</span><input type="text" class="slot-input" id="inp-REP-7-1" placeholder="Alumno repesca..."><button type="button" class="advance-btn" title="Clasificar al cuadro principal (Cuad. B • P4)">⬇</button></div></div><div class="rep-card"><div class="rep-tag"><span>REPESCA #9</span><span>Pase a → Cuad. A • P1</span></div><div class="slot-row" id="row-REP-8-0"><span class="slot-num">R17</span><input type="text" class="slot-input" id="inp-REP-8-0" placeholder="Alumno repesca..."><button type="button" class="advance-btn" title="Clasificar al cuadro principal (Cuad. A • P1)">⬇</button></div><div class="slot-row" id="row-REP-8-1"><span class="slot-num">R18</span><input type="text" class="slot-input" id="inp-REP-8-1" placeholder="Alumno repesca..."><button type="button" class="advance-btn" title="Clasificar al cuadro principal (Cuad. A • P1)">⬇</button></div></div><div class="rep-card"><div class="rep-tag"><span>REPESCA #10</span><span>Pase a → Cuad. B • P1</span></div><div class="slot-row" id="row-REP-9-0"><span class="slot-num">R19</span><input type="text" class="slot-input" id="inp-REP-9-0" placeholder="Alumno repesca..."><button type="button" class="advance-btn" title="Clasificar al cuadro principal (Cuad. B • P1)">⬇</button></div><div class="slot-row" id="row-REP-9-1"><span class="slot-num">R20</span><input type="text" class="slot-input" id="inp-REP-9-1" placeholder="Alumno repesca..."><button type="button" class="advance-btn" title="Clasificar al cuadro principal (Cuad. B • P1)">⬇</button></div></div></div>
+</section>
+
+<!-- CUADRO PRINCIPAL DE DOS CUADRANTES -->
+<div class="bracket-wrapper">
+  <div class="worldcup-board" id="bracketBoard" style="grid-template-columns: repeat(3, minmax(180px, 1fr)) minmax(220px, 1.15fr) repeat(3, minmax(180px, 1fr)); min-width: 1320px;"><div class="round-col left-side"><div class="round-header">16avos • Cuadrante A</div><div class="matches-stack" id="L-R0"><div class="match-box"><div class="match-tag"><span>Partido 1</span><span>Cuadro Final</span></div><div class="slot-row is-rep-target" id="row-L-R0-0-0"><span class="slot-num" style="color: rgb(224, 130, 255);">R#9</span><input type="text" class="slot-input" id="inp-L-R0-0-0" placeholder="Ganador Repesca #9..."><button type="button" class="advance-btn" title="Pasar a la siguiente ronda">▶</button></div><div class="slot-row is-rep-target" id="row-L-R0-0-1"><span class="slot-num" style="color: rgb(224, 130, 255);">R#1</span><input type="text" class="slot-input" id="inp-L-R0-0-1" placeholder="Ganador Repesca #1..."><button type="button" class="advance-btn" title="Pasar a la siguiente ronda">▶</button></div></div><div class="match-box"><div class="match-tag"><span>Partido 2</span><span>Cuadro Final</span></div><div class="slot-row" id="row-L-R0-1-0"><span class="slot-num">3</span><input type="text" class="slot-input" id="inp-L-R0-1-0" placeholder="Clasificado directo..."><button type="button" class="advance-btn" title="Pasar a la siguiente ronda">▶</button></div><div class="slot-row is-rep-target" id="row-L-R0-1-1"><span class="slot-num" style="color: rgb(224, 130, 255);">R#3</span><input type="text" class="slot-input" id="inp-L-R0-1-1" placeholder="Ganador Repesca #3..."><button type="button" class="advance-btn" title="Pasar a la siguiente ronda">▶</button></div></div><div class="match-box"><div class="match-tag"><span>Partido 3</span><span>Cuadro Final</span></div><div class="slot-row" id="row-L-R0-2-0"><span class="slot-num">5</span><input type="text" class="slot-input" id="inp-L-R0-2-0" placeholder="Clasificado directo..."><button type="button" class="advance-btn" title="Pasar a la siguiente ronda">▶</button></div><div class="slot-row is-rep-target" id="row-L-R0-2-1"><span class="slot-num" style="color: rgb(224, 130, 255);">R#5</span><input type="text" class="slot-input" id="inp-L-R0-2-1" placeholder="Ganador Repesca #5..."><button type="button" class="advance-btn" title="Pasar a la siguiente ronda">▶</button></div></div><div class="match-box"><div class="match-tag"><span>Partido 4</span><span>Cuadro Final</span></div><div class="slot-row" id="row-L-R0-3-0"><span class="slot-num">7</span><input type="text" class="slot-input" id="inp-L-R0-3-0" placeholder="Clasificado directo..."><button type="button" class="advance-btn" title="Pasar a la siguiente ronda">▶</button></div><div class="slot-row is-rep-target" id="row-L-R0-3-1"><span class="slot-num" style="color: rgb(224, 130, 255);">R#7</span><input type="text" class="slot-input" id="inp-L-R0-3-1" placeholder="Ganador Repesca #7..."><button type="button" class="advance-btn" title="Pasar a la siguiente ronda">▶</button></div></div></div></div><div class="round-col left-side"><div class="round-header">Octavos • Cuadrante A</div><div class="matches-stack" id="L-R1"><div class="match-box"><div class="match-tag"><span>Partido 1</span><span></span></div><div class="slot-row" id="row-L-R1-0-0"><span class="slot-num">•</span><input type="text" class="slot-input" id="inp-L-R1-0-0" placeholder="Ganador..."><button type="button" class="advance-btn" title="Pasar a la siguiente ronda">▶</button></div><div class="slot-row" id="row-L-R1-0-1"><span class="slot-num">•</span><input type="text" class="slot-input" id="inp-L-R1-0-1" placeholder="Ganador..."><button type="button" class="advance-btn" title="Pasar a la siguiente ronda">▶</button></div></div><div class="match-box"><div class="match-tag"><span>Partido 2</span><span></span></div><div class="slot-row" id="row-L-R1-1-0"><span class="slot-num">•</span><input type="text" class="slot-input" id="inp-L-R1-1-0" placeholder="Ganador..."><button type="button" class="advance-btn" title="Pasar a la siguiente ronda">▶</button></div><div class="slot-row" id="row-L-R1-1-1"><span class="slot-num">•</span><input type="text" class="slot-input" id="inp-L-R1-1-1" placeholder="Ganador..."><button type="button" class="advance-btn" title="Pasar a la siguiente ronda">▶</button></div></div></div></div><div class="round-col left-side"><div class="round-header">Semifinal A</div><div class="matches-stack" id="L-R2"><div class="match-box"><div class="match-tag"><span>Partido 1</span><span></span></div><div class="slot-row" id="row-L-R2-0-0"><span class="slot-num">•</span><input type="text" class="slot-input" id="inp-L-R2-0-0" placeholder="Ganador..."><button type="button" class="advance-btn" title="Pasar a la siguiente ronda">▶</button></div><div class="slot-row" id="row-L-R2-0-1"><span class="slot-num">•</span><input type="text" class="slot-input" id="inp-L-R2-0-1" placeholder="Ganador..."><button type="button" class="advance-btn" title="Pasar a la siguiente ronda">▶</button></div></div></div></div><div class="round-col center-col">
+    <div class="round-header">🏆 GRAN FINAL</div>
+    <div class="center-stage">
+      <div class="trophy-card">
+        <div class="trophy-icon">🏆</div>
+        <div style="font-weight:900; font-size:0.85rem; letter-spacing:1px; color:var(--yellow);">CAMPEÓN DEL TORNEO</div>
+        <div class="champion-box">
+          <div class="champion-label">👑 Ganador Final</div>
+          <input type="text" id="championInput" class="champion-input" placeholder="Nombre del campeón..." oninput="saveState()">
+        </div>
+      </div>
+      <div id="FINAL-CONTAINER"><div class="match-box final-box"><div class="match-tag"><span>FINAL DEL MUNDIAL</span><span></span></div><div class="slot-row" id="row-FINAL-0-0"><span class="slot-num">A</span><input type="text" class="slot-input" id="inp-FINAL-0-0" placeholder="Ganador..."><button type="button" class="advance-btn" title="Pasar a la siguiente ronda">🏆</button></div><div class="slot-row" id="row-FINAL-0-1"><span class="slot-num">B</span><input type="text" class="slot-input" id="inp-FINAL-0-1" placeholder="Ganador..."><button type="button" class="advance-btn" title="Pasar a la siguiente ronda">🏆</button></div></div></div>
+    </div>
+  </div><div class="round-col right-side"><div class="round-header">Semifinal B</div><div class="matches-stack" id="R-R2"><div class="match-box"><div class="match-tag"><span>Partido 1</span><span></span></div><div class="slot-row" id="row-R-R2-0-0"><span class="slot-num">•</span><input type="text" class="slot-input" id="inp-R-R2-0-0" placeholder="Ganador..."><button type="button" class="advance-btn" title="Pasar a la siguiente ronda">◀</button></div><div class="slot-row" id="row-R-R2-0-1"><span class="slot-num">•</span><input type="text" class="slot-input" id="inp-R-R2-0-1" placeholder="Ganador..."><button type="button" class="advance-btn" title="Pasar a la siguiente ronda">◀</button></div></div></div></div><div class="round-col right-side"><div class="round-header">Octavos • Cuadrante B</div><div class="matches-stack" id="R-R1"><div class="match-box"><div class="match-tag"><span>Partido 1</span><span></span></div><div class="slot-row" id="row-R-R1-0-0"><span class="slot-num">•</span><input type="text" class="slot-input" id="inp-R-R1-0-0" placeholder="Ganador..."><button type="button" class="advance-btn" title="Pasar a la siguiente ronda">◀</button></div><div class="slot-row" id="row-R-R1-0-1"><span class="slot-num">•</span><input type="text" class="slot-input" id="inp-R-R1-0-1" placeholder="Ganador..."><button type="button" class="advance-btn" title="Pasar a la siguiente ronda">◀</button></div></div><div class="match-box"><div class="match-tag"><span>Partido 2</span><span></span></div><div class="slot-row" id="row-R-R1-1-0"><span class="slot-num">•</span><input type="text" class="slot-input" id="inp-R-R1-1-0" placeholder="Ganador..."><button type="button" class="advance-btn" title="Pasar a la siguiente ronda">◀</button></div><div class="slot-row" id="row-R-R1-1-1"><span class="slot-num">•</span><input type="text" class="slot-input" id="inp-R-R1-1-1" placeholder="Ganador..."><button type="button" class="advance-btn" title="Pasar a la siguiente ronda">◀</button></div></div></div></div><div class="round-col right-side"><div class="round-header">16avos • Cuadrante B</div><div class="matches-stack" id="R-R0"><div class="match-box"><div class="match-tag"><span>Partido 1</span><span>Cuadro Final</span></div><div class="slot-row is-rep-target" id="row-R-R0-0-0"><span class="slot-num" style="color: rgb(224, 130, 255);">R#10</span><input type="text" class="slot-input" id="inp-R-R0-0-0" placeholder="Ganador Repesca #10..."><button type="button" class="advance-btn" title="Pasar a la siguiente ronda">◀</button></div><div class="slot-row is-rep-target" id="row-R-R0-0-1"><span class="slot-num" style="color: rgb(224, 130, 255);">R#2</span><input type="text" class="slot-input" id="inp-R-R0-0-1" placeholder="Ganador Repesca #2..."><button type="button" class="advance-btn" title="Pasar a la siguiente ronda">◀</button></div></div><div class="match-box"><div class="match-tag"><span>Partido 2</span><span>Cuadro Final</span></div><div class="slot-row" id="row-R-R0-1-0"><span class="slot-num">11</span><input type="text" class="slot-input" id="inp-R-R0-1-0" placeholder="Clasificado directo..."><button type="button" class="advance-btn" title="Pasar a la siguiente ronda">◀</button></div><div class="slot-row is-rep-target" id="row-R-R0-1-1"><span class="slot-num" style="color: rgb(224, 130, 255);">R#4</span><input type="text" class="slot-input" id="inp-R-R0-1-1" placeholder="Ganador Repesca #4..."><button type="button" class="advance-btn" title="Pasar a la siguiente ronda">◀</button></div></div><div class="match-box"><div class="match-tag"><span>Partido 3</span><span>Cuadro Final</span></div><div class="slot-row" id="row-R-R0-2-0"><span class="slot-num">13</span><input type="text" class="slot-input" id="inp-R-R0-2-0" placeholder="Clasificado directo..."><button type="button" class="advance-btn" title="Pasar a la siguiente ronda">◀</button></div><div class="slot-row is-rep-target" id="row-R-R0-2-1"><span class="slot-num" style="color: rgb(224, 130, 255);">R#6</span><input type="text" class="slot-input" id="inp-R-R0-2-1" placeholder="Ganador Repesca #6..."><button type="button" class="advance-btn" title="Pasar a la siguiente ronda">◀</button></div></div><div class="match-box"><div class="match-tag"><span>Partido 4</span><span>Cuadro Final</span></div><div class="slot-row" id="row-R-R0-3-0"><span class="slot-num">15</span><input type="text" class="slot-input" id="inp-R-R0-3-0" placeholder="Clasificado directo..."><button type="button" class="advance-btn" title="Pasar a la siguiente ronda">◀</button></div><div class="slot-row is-rep-target" id="row-R-R0-3-1"><span class="slot-num" style="color: rgb(224, 130, 255);">R#8</span><input type="text" class="slot-input" id="inp-R-R0-3-1" placeholder="Ganador Repesca #8..."><button type="button" class="advance-btn" title="Pasar a la siguiente ronda">◀</button></div></div></div></div></div>
+</div>
+
+<!-- MODAL PARA PEGAR LISTA DE ALUMNOS -->
+<div class="modal-backdrop" id="bulkModal">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h3 style="color:var(--cyan); font-size:1.1rem; text-transform:uppercase;">📋 Pegar Lista de Alumnos</h3>
+      <button class="btn btn-pink" style="padding:4px 9px;" onclick="closeBulkModal()">✕</button>
+    </div>
+    <p style="font-size:0.84rem; color:var(--text-muted); margin-top:6px; line-height:1.4;">
+      Pega o escribe un alumno por línea. Se eliminarán los exentos creando los partidos de <strong>Repesca Previa</strong> exactos para que el cuadro principal quede cuadrado al 100% (4, 8, 16 o 32 plazas reales).
+    </p>
+    <textarea id="bulkTextarea" class="names-textarea" placeholder="Pega aquí los nombres de tus alumnos (uno por línea)..." oninput="updateModalPreview()"></textarea>
+    <div id="modalPreview" class="live-preview-pill">Escribe o pega nombres para calcular el cuadro...</div>
+    <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; margin-top:8px;">
+      <button class="btn btn-yellow" onclick="fillSampleNames(18)">Ej. 18</button>
+      <button class="btn btn-yellow" onclick="fillSampleNames(26)">Ej. 26</button>
+      <button class="btn" onclick="applyBulkNames(false)">📥 Colocar en Orden</button>
+      <button class="btn btn-green" onclick="applyBulkNames(true)">🎲 Colocar y Sortear</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'worldcup_bracket_repechage_v3';
+
+/*
+  Matemática del torneo SIN EXENTOS (Preliminary / Play-in Round):
+  - Dado N alumnos (N >= 4):
+  - Buscamos la mayor potencia de 2 <= N -> M (ej. para N=26, M=16; para N=18, M=16; para N=12, M=8; para N=32, M=32).
+  - Sobran R = N - M alumnos.
+  - Para que queden exactamente M plazas en el cuadro principal sin ningún exento:
+    * Se juegan R partidos de REPESCA PREVIA entre 2*R alumnos (eliminando a R alumnos).
+    * Los R ganadores de la repesca ocupan R plazas del cuadro principal de tamaño M.
+    * Los restantes M - R alumnos entran directos en las otras M - R plazas del cuadro principal de tamaño M.
+    * Total en cuadro principal = R + (M - R) = M (potencia de 2 exacta: 4, 8, 16 o 32 -> 0 exentos).
+  - Caso especial: Si N es impar (ej. 25 o 27), hay 2*R alumnos en repesca (siempre número par: 2*R), por lo que TODOS los partidos de repesca son 1 vs 1 reales (0 exentos también).
+*/
+
+let tournamentState = {
+  totalPlayers: 16,
+  mainSize: 16,      // Potencia de 2 <= N (4, 8, 16, 32)
+  repMatches: 0,     // R = N - mainSize
+  repTargets: {},    // repMatchIdx -> targetSlotKey en el cuadro principal
+  data: {}           // Valores y ganadores
+};
+
+const ROUND_LABELS = {
+  32: '32avos',
+  16: '16avos',
+  8:  'Octavos',
+  4:  'Cuartos',
+  2:  'Semifinal'
+};
+
+function computeStructure(n) {
+  const safeN = Math.max(4, Math.min(64, n));
+  let mainSize = 4;
+  while (mainSize * 2 <= safeN) {
+    mainSize *= 2;
+  }
+  const repMatches = safeN - mainSize; // Cada partido de repesca elimina 1 jugador (2*repMatches -> repMatches)
+  return { totalPlayers: safeN, mainSize, repMatches };
+}
+
+function getRoundsConfig(mainSize) {
+  const configs = [];
+  let matchesPerSide = mainSize / 4;
+  const roundKeys = [];
+
+  while (matchesPerSide >= 1) {
+    const totalTeamsInRound = matchesPerSide * 4;
+    const label = ROUND_LABELS[totalTeamsInRound] || `Ronda ${totalTeamsInRound}`;
+    roundKeys.push({ matches: matchesPerSide, label });
+    matchesPerSide = Math.floor(matchesPerSide / 2);
+  }
+
+  roundKeys.forEach((rk, idx) => {
+    const isLastBeforeFinal = idx === roundKeys.length - 1;
+    const nextL = isLastBeforeFinal ? 'FINAL' : `L-R${idx + 1}`;
+    const nextR = isLastBeforeFinal ? 'FINAL' : `R-R${idx + 1}`;
+
+    configs.push({
+      id: `L-R${idx}`,
+      side: 'L',
+      roundIndex: idx,
+      isFirstMainRound: idx === 0,
+      matches: rk.matches,
+      next: nextL,
+      headerText: rk.matches === 1 ? 'Semifinal A' : `${rk.label} • Cuadrante A`
+    });
+
+    configs.push({
+      id: `R-R${idx}`,
+      side: 'R',
+      roundIndex: idx,
+      isFirstMainRound: idx === 0,
+      matches: rk.matches,
+      next: nextR,
+      headerText: rk.matches === 1 ? 'Semifinal B' : `${rk.label} • Cuadrante B`
+    });
+  });
+
+  return { configs, numRoundsPerSide: roundKeys.length };
+}
+
+// Selecciona de forma equilibrada qué R huecos del cuadro principal recibirán a los ganadores de la repesca
+function assignRepechageTargets(mainSize, repMatches) {
+  const matchesPerSide = mainSize / 4;
+  const leftTargets = Math.ceil(repMatches / 2);
+  const rightTargets = Math.floor(repMatches / 2);
+
+  const pickSpreadSlots = (sidePrefix, count) => {
+    const slots = [];
+    if (count <= 0) return slots;
+    // Priorizar el slot inferior (1) de partidos espaciados; si count > matchesPerSide, usar también slot superior (0)
+    const step = matchesPerSide / Math.min(count, matchesPerSide);
+    for (let i = 0; i < Math.min(count, matchesPerSide); i++) {
+      let m = Math.floor(i * step);
+      while (slots.includes(`${sidePrefix}-R0-${m}-1`) && m < matchesPerSide - 1) m++;
+      slots.push(`${sidePrefix}-R0-${m}-1`);
+    }
+    if (count > matchesPerSide) {
+      const rem = count - matchesPerSide;
+      const step2 = matchesPerSide / rem;
+      for (let i = 0; i < rem; i++) {
+        let m = Math.floor(i * step2);
+        while (slots.includes(`${sidePrefix}-R0-${m}-0`) && m < matchesPerSide - 1) m++;
+        slots.push(`${sidePrefix}-R0-${m}-0`);
+      }
+    }
+    return slots;
+  };
+
+  const lSlots = pickSpreadSlots('L', leftTargets);
+  const rSlots = pickSpreadSlots('R', rightTargets);
+
+  // Intercalar L y R para que Repesca 1 vaya al Cuadrante A, Repesca 2 al Cuadrante B, etc.
+  const orderedTargets = [];
+  const maxLen = Math.max(lSlots.length, rSlots.length);
+  for (let i = 0; i < maxLen; i++) {
+    if (i < lSlots.length) orderedTargets.push(lSlots[i]);
+    if (i < rSlots.length) orderedTargets.push(rSlots[i]);
+  }
+
+  const map = {};
+  orderedTargets.forEach((slotKey, idx) => {
+    map[idx] = slotKey;
+  });
+  return map;
+}
+
+function getSlotHumanLabel(slotKey) {
+  // Convierte 'L-R0-2-1' en 'Cuadrante A • Partido 3 (Hueco 2)'
+  const parts = slotKey.split('-');
+  const sideName = parts[0] === 'L' ? 'Cuad. A' : 'Cuad. B';
+  const matchNum = parseInt(parts[2], 10) + 1;
+  return `${sideName} • P${matchNum}`;
+}
+
+function buildFullUI(totalPlayers) {
+  const { mainSize, repMatches } = computeStructure(totalPlayers);
+  tournamentState.totalPlayers = totalPlayers;
+  tournamentState.mainSize = mainSize;
+  tournamentState.repMatches = repMatches;
+  tournamentState.repTargets = assignRepechageTargets(mainSize, repMatches);
+
+  const targetToRepNum = {};
+  Object.entries(tournamentState.repTargets).forEach(([repIdx, targetKey]) => {
+    targetToRepNum[targetKey] = parseInt(repIdx, 10) + 1;
+  });
+
+  // 1. Construir sección de Repesca Previa
+  const repSection = document.getElementById('repechageSection');
+  const repGrid = document.getElementById('repechageGrid');
+  repGrid.innerHTML = '';
+
+  if (repMatches > 0) {
+    repSection.classList.add('active');
+    const directCount = mainSize - repMatches;
+    const repPlayersCount = repMatches * 2;
+    document.getElementById('repechageTitle').textContent =
+      `⚔️ RONDA PREVIA DE REPESCA (${repMatches} ${repMatches === 1 ? 'partido' : 'partidos'} • ${repPlayersCount} alumnos)`;
+    document.getElementById('repechageSub').textContent =
+      `Los ${repMatches} ganadores pasan al cuadro principal de ${mainSize} plazas junto a los ${directCount} clasificados directos. ¡0 exentos!`;
+
+    for (let r = 0; r < repMatches; r++) {
+      const targetKey = tournamentState.repTargets[r];
+      const destLabel = getSlotHumanLabel(targetKey);
+
+      const card = document.createElement('div');
+      card.className = 'rep-card';
+
+      const tag = document.createElement('div');
+      tag.className = 'rep-tag';
+      tag.innerHTML = `<span>REPESCA #${r + 1}</span><span>Pase a → ${destLabel}</span>`;
+      card.appendChild(tag);
+
+      [0, 1].forEach(s => {
+        const slotKey = `REP-${r}-${s}`;
+        const row = document.createElement('div');
+        row.className = 'slot-row';
+        row.id = `row-${slotKey}`;
+
+        const num = document.createElement('span');
+        num.className = 'slot-num';
+        num.textContent = `R${r * 2 + s + 1}`;
+
+        const inp = document.createElement('input');
+        inp.type = 'text';
+        inp.className = 'slot-input';
+        inp.id = `inp-${slotKey}`;
+        inp.placeholder = 'Alumno repesca...';
+        inp.addEventListener('input', () => {
+          tournamentState.data[slotKey] = inp.value;
+          updateRowVisual(slotKey);
+          updateCounter();
+          saveState();
+        });
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'advance-btn';
+        btn.title = `Clasificar al cuadro principal (${destLabel})`;
+        btn.textContent = '⬇';
+        btn.addEventListener('click', () => advanceRepechage(r, s));
+
+        row.appendChild(num);
+        row.appendChild(inp);
+        row.appendChild(btn);
+        card.appendChild(row);
+      });
+
+      repGrid.appendChild(card);
+    }
+  } else {
+    repSection.classList.remove('active');
+  }
+
+  // 2. Construir cuadro principal de dos cuadrantes
+  const board = document.getElementById('bracketBoard');
+  board.innerHTML = '';
+
+  const { configs, numRoundsPerSide } = getRoundsConfig(mainSize);
+  const leftConfigs = configs.filter(c => c.side === 'L');
+  const rightConfigs = configs.filter(c => c.side === 'R').reverse();
+
+  const minColWidth = 180;
+  const minTotalWidth = (numRoundsPerSide * 2 * minColWidth) + 240;
+  board.style.gridTemplateColumns = `repeat(${numRoundsPerSide}, minmax(${minColWidth}px, 1fr)) minmax(220px, 1.15fr) repeat(${numRoundsPerSide}, minmax(${minColWidth}px, 1fr))`;
+  board.style.minWidth = `${Math.max(960, minTotalWidth)}px`;
+
+  leftConfigs.forEach(cfg => {
+    board.appendChild(createRoundColumn(cfg, targetToRepNum));
+  });
+
+  // Columna central (Final + Campeón)
+  const centerCol = document.createElement('div');
+  centerCol.className = 'round-col center-col';
+  centerCol.innerHTML = `
+    <div class="round-header">🏆 GRAN FINAL</div>
+    <div class="center-stage">
+      <div class="trophy-card">
+        <div class="trophy-icon">🏆</div>
+        <div style="font-weight:900; font-size:0.85rem; letter-spacing:1px; color:var(--yellow);">CAMPEÓN DEL TORNEO</div>
+        <div class="champion-box">
+          <div class="champion-label">👑 Ganador Final</div>
+          <input type="text" id="championInput" class="champion-input" placeholder="Nombre del campeón..." oninput="saveState()">
+        </div>
+      </div>
+      <div id="FINAL-CONTAINER"></div>
+    </div>
+  `;
+  board.appendChild(centerCol);
+
+  const finalContainer = centerCol.querySelector('#FINAL-CONTAINER');
+  const finalBox = createMatchElement('FINAL', 0, 'C', 'CHAMPION', false, {});
+  finalBox.classList.add('final-box');
+  finalContainer.appendChild(finalBox);
+
+  rightConfigs.forEach(cfg => {
+    board.appendChild(createRoundColumn(cfg, targetToRepNum));
+  });
+
+  const roundNames = leftConfigs.map(c => c.headerText.split(' • ')[0]).concat(['Gran Final']).join(' → ');
+  document.getElementById('subtitleInfo').textContent =
+    repMatches > 0
+      ? `${totalPlayers} alumnos: ${repMatches} partidos de Repesca → Cuadro principal de ${mainSize} (${roundNames}) • 0 exentos`
+      : `${totalPlayers} alumnos: Cuadro directo de ${mainSize} (${roundNames}) • 0 exentos`;
+
+  updateCounter();
+}
+
+function createRoundColumn(cfg, targetToRepNum) {
+  const col = document.createElement('div');
+  col.className = `round-col ${cfg.side === 'L' ? 'left-side' : 'right-side'}`;
+
+  const header = document.createElement('div');
+  header.className = 'round-header';
+  header.textContent = cfg.headerText;
+  col.appendChild(header);
+
+  const stack = document.createElement('div');
+  stack.className = 'matches-stack';
+  stack.id = cfg.id;
+
+  for (let m = 0; m < cfg.matches; m++) {
+    stack.appendChild(createMatchElement(cfg.id, m, cfg.side, cfg.next, cfg.isFirstMainRound, targetToRepNum));
+  }
+
+  col.appendChild(stack);
+  return col;
+}
+
+function createMatchElement(roundId, matchIdx, side, nextRoundId, isFirstMainRound, targetToRepNum) {
+  const box = document.createElement('div');
+  box.className = 'match-box';
+
+  const tag = document.createElement('div');
+  tag.className = 'match-tag';
+  const matchTitle = roundId === 'FINAL' ? 'FINAL DEL MUNDIAL' : `Partido ${matchIdx + 1}`;
+  tag.innerHTML = `<span>${matchTitle}</span><span>${isFirstMainRound ? 'Cuadro Final' : ''}</span>`;
+  box.appendChild(tag);
+
+  const halfSize = tournamentState.mainSize / 2;
+
+  [0, 1].forEach(slotIdx => {
+    const slotKey = `${roundId}-${matchIdx}-${slotIdx}`;
+    const repNum = targetToRepNum[slotKey];
+    const row = document.createElement('div');
+    row.className = 'slot-row';
+    if (repNum) row.classList.add('is-rep-target');
+    row.id = `row-${slotKey}`;
+
+    const numSpan = document.createElement('span');
+    numSpan.className = 'slot-num';
+    if (repNum) {
+      numSpan.textContent = `R#${repNum}`;
+      numSpan.style.color = '#e082ff';
+    } else if (roundId === 'L-R0') {
+      numSpan.textContent = matchIdx * 2 + slotIdx + 1;
+    } else if (roundId === 'R-R0') {
+      numSpan.textContent = halfSize + matchIdx * 2 + slotIdx + 1;
+    } else if (roundId === 'FINAL') {
+      numSpan.textContent = slotIdx === 0 ? 'A' : 'B';
+    } else {
+      numSpan.textContent = '•';
+    }
+
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'slot-input';
+    input.id = `inp-${slotKey}`;
+    if (repNum) {
+      input.placeholder = `Ganador Repesca #${repNum}...`;
+    } else if (isFirstMainRound) {
+      input.placeholder = 'Clasificado directo...';
+    } else {
+      input.placeholder = 'Ganador...';
+    }
+
+    input.addEventListener('input', () => {
+      tournamentState.data[slotKey] = input.value;
+      updateRowVisual(slotKey);
+      updateCounter();
+      saveState();
+    });
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'advance-btn';
+    btn.title = 'Pasar a la siguiente ronda';
+    btn.textContent = side === 'R' ? '◀' : side === 'C' ? '🏆' : '▶';
+    btn.addEventListener('click', () => advancePlayer(roundId, matchIdx, slotIdx, nextRoundId));
+
+    row.appendChild(numSpan);
+    row.appendChild(input);
+    row.appendChild(btn);
+    box.appendChild(row);
+  });
+
+  return box;
+}
+
+function advanceRepechage(repIdx, slotIdx) {
+  const sourceKey = `REP-${repIdx}-${slotIdx}`;
+  const otherKey = `REP-${repIdx}-${slotIdx === 0 ? 1 : 0}`;
+  const inp = document.getElementById(`inp-${sourceKey}`);
+  if (!inp) return;
+
+  const val = (inp.value || '').trim();
+  if (!val) return;
+
+  tournamentState.data[`win-${sourceKey}`] = true;
+  tournamentState.data[`win-${otherKey}`] = false;
+  updateRowVisual(sourceKey);
+  updateRowVisual(otherKey);
+
+  const targetKey = tournamentState.repTargets[repIdx];
+  if (targetKey) {
+    setSlotValue(targetKey, val);
+  }
+  saveState();
+}
+
+function advancePlayer(roundId, matchIdx, slotIdx, nextRoundId) {
+  const sourceKey = `${roundId}-${matchIdx}-${slotIdx}`;
+  const otherKey = `${roundId}-${matchIdx}-${slotIdx === 0 ? 1 : 0}`;
+  const inp = document.getElementById(`inp-${sourceKey}`);
+  if (!inp) return;
+
+  const val = (inp.value || '').trim();
+  if (!val) return;
+
+  tournamentState.data[`win-${sourceKey}`] = true;
+  tournamentState.data[`win-${otherKey}`] = false;
+  updateRowVisual(sourceKey);
+  updateRowVisual(otherKey);
+
+  if (nextRoundId === 'CHAMPION') {
+    const champInp = document.getElementById('championInput');
+    champInp.value = val;
+    tournamentState.data['CHAMPION'] = val;
+  } else if (nextRoundId === 'FINAL') {
+    const targetSlot = roundId.startsWith('L-') ? 0 : 1;
+    const targetKey = `FINAL-0-${targetSlot}`;
+    setSlotValue(targetKey, val);
+  } else {
+    const nextMatchIdx = Math.floor(matchIdx / 2);
+    const nextSlotIdx = matchIdx % 2;
+    const targetKey = `${nextRoundId}-${nextMatchIdx}-${nextSlotIdx}`;
+    setSlotValue(targetKey, val);
+  }
+
+  saveState();
+}
+
+function setSlotValue(key, val) {
+  tournamentState.data[key] = val;
+  const inp = document.getElementById(`inp-${key}`);
+  if (inp) inp.value = val;
+  updateRowVisual(key);
+}
+
+function updateRowVisual(key) {
+  const row = document.getElementById(`row-${key}`);
+  if (!row) return;
+  row.classList.toggle('is-winner', !!tournamentState.data[`win-${key}`]);
+}
+
+function getAllInitialSlotKeys() {
+  const keys = [];
+  // Primero las plazas de repesca
+  for (let r = 0; r < tournamentState.repMatches; r++) {
+    keys.push(`REP-${r}-0`, `REP-${r}-1`);
+  }
+  // Luego las plazas directas del cuadro principal (las que NO son destino de repesca)
+  const targetSet = new Set(Object.values(tournamentState.repTargets));
+  const matchesPerSide = tournamentState.mainSize / 4;
+  ['L-R0', 'R-R0'].forEach(rId => {
+    for (let m = 0; m < matchesPerSide; m++) {
+      for (let s = 0; s < 2; s++) {
+        const k = `${rId}-${m}-${s}`;
+        if (!targetSet.has(k)) {
+          keys.push(k);
+        }
+      }
+    }
+  });
+  return keys;
+}
+
+function updateCounter() {
+  const initialKeys = getAllInitialSlotKeys();
+  let filled = 0;
+  initialKeys.forEach(k => {
+    const inp = document.getElementById(`inp-${k}`);
+    if (inp && (inp.value || '').trim()) filled++;
+  });
+  document.getElementById('countIndicator').innerHTML =
+    `<strong>${filled} / ${initialKeys.length}</strong> alumnos colocados • <strong>0 exentos</strong> (${tournamentState.repMatches} partidos de repesca)`;
+}
+
+function populatePlayers(names, doShuffle) {
+  const list = [...names];
+  if (doShuffle) {
+    for (let i = list.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [list[i], list[j]] = [list[j], list[i]];
+    }
+  }
+
+  tournamentState.data = {};
+  buildFullUI(list.length);
+
+  // Colocar los primeros 2*repMatches alumnos en la Repesca y los siguientes en las plazas directas del cuadro
+  const initialKeys = getAllInitialSlotKeys();
+  initialKeys.forEach((k, idx) => {
+    if (idx < list.length) {
+      setSlotValue(k, list[idx]);
+    }
+  });
+
+  updateCounter();
+  saveState();
+}
+
+function shuffleAllPlayers() {
+  const initialKeys = getAllInitialSlotKeys();
+  const names = [];
+  initialKeys.forEach(k => {
+    const inp = document.getElementById(`inp-${k}`);
+    const v = inp ? (inp.value || '').trim() : '';
+    if (v) names.push(v);
+  });
+
+  if (names.length < 4) {
+    alert('Introduce primero al menos 4 alumnos o usa el botón "Pegar Lista de Alumnos".');
+    return;
+  }
+
+  populatePlayers(names, true);
+}
+
+function saveState() {
+  try {
+    const champInp = document.getElementById('championInput');
+    if (champInp) tournamentState.data['CHAMPION'] = champInp.value;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tournamentState));
+  } catch (e) {}
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      // Por defecto arrancar preparado para 26 alumnos (10 repescas + 6 directos = Octavos de 16)
+      buildFullUI(26);
+      return;
+    }
+    const parsed = JSON.parse(raw);
+    const savedTotal = parsed.totalPlayers || 26;
+    tournamentState.data = parsed.data || {};
+    buildFullUI(savedTotal);
+
+    Object.keys(tournamentState.data).forEach(k => {
+      if (k === 'CHAMPION') {
+        const champInp = document.getElementById('championInput');
+        if (champInp) champInp.value = tournamentState.data[k] || '';
+      } else if (!k.startsWith('win-')) {
+        const inp = document.getElementById(`inp-${k}`);
+        if (inp) {
+          inp.value = tournamentState.data[k];
+          updateRowVisual(k);
+        }
+      }
+    });
+    Object.keys(tournamentState.data).forEach(k => {
+      if (k.startsWith('win-')) {
+        updateRowVisual(k.replace('win-', ''));
+      }
+    });
+    updateCounter();
+  } catch (e) {
+    buildFullUI(26);
+  }
+}
+
+function resetBracket() {
+  if (!confirm('¿Seguro que quieres vaciar todos los nombres del cuadro?')) return;
+  tournamentState.data = {};
+  localStorage.removeItem(STORAGE_KEY);
+  buildFullUI(tournamentState.totalPlayers);
+}
+
+/* Modal carga masiva */
+function openBulkModal() {
+  document.getElementById('bulkModal').classList.add('active');
+  updateModalPreview();
+}
+function closeBulkModal() {
+  document.getElementById('bulkModal').classList.remove('active');
+}
+
+function fillSampleNames(count) {
+  const sample = Array.from({ length: count }, (_, i) => `Alumno ${i + 1}`).join('\n');
+  document.getElementById('bulkTextarea').value = sample;
+  updateModalPreview();
+}
+
+function parseLinesFromTextarea() {
+  const raw = document.getElementById('bulkTextarea').value;
+  return raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+}
+
+function updateModalPreview() {
+  const lines = parseLinesFromTextarea();
+  const prev = document.getElementById('modalPreview');
+  if (lines.length === 0) {
+    prev.textContent = 'Escribe o pega nombres para calcular el cuadro sin exentos...';
+    return;
+  }
+  if (lines.length < 4) {
+    prev.textContent = `⚠️ Has introducido ${lines.length} alumnos (mínimo 4 para formar dos cuadrantes).`;
+    return;
+  }
+  const { mainSize, repMatches } = computeStructure(lines.length);
+  const directCount = mainSize - repMatches;
+  if (repMatches === 0) {
+    prev.textContent = `✅ ${lines.length} alumnos → Cuadro directo de ${mainSize} plazas (0 repescas, 0 exentos).`;
+  } else {
+    prev.textContent = `✅ ${lines.length} alumnos → ${repMatches} partidos de Repesca (${repMatches * 2} alumnos) + ${directCount} directos = Cuadro exacto de ${mainSize} plazas (0 exentos).`;
+  }
+}
+
+function applyBulkNames(doShuffle) {
+  const lines = parseLinesFromTextarea();
+  if (lines.length < 4) {
+    alert('Introduce al menos 4 alumnos para formar el cuadro de dos cuadrantes.');
+    return;
+  }
+  if (lines.length > 64) {
+    alert('El máximo soportado es de 64 alumnos. Se tomarán los primeros 64.');
+    lines.length = 64;
+  }
+
+  populatePlayers(lines, doShuffle);
+  closeBulkModal();
+}
+
+loadState();
+</script>
+
+
+</body></html>
