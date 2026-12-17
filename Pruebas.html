@@ -1,0 +1,3992 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>COGNITIVE ARENA · Laboratorio de Destreza Cognitiva y Motora (16 Pruebas)</title>
+    <style>
+        /* ==========================================================================
+           1. SWISS MINIMALISM DESIGN TOKENS
+           ========================================================================== */
+        :root {
+            --bg-main: #ffffff;
+            --bg-surface: #f8f9fa;
+            --bg-subtle: #f1f3f5;
+            --border-color: #e2e5e9;
+            --border-strong: #c8cdd3;
+            --border-dark: #111111;
+
+            --text-primary: #111111;
+            --text-secondary: #52525b;
+            --text-muted: #71717a;
+
+            --black: #111111;
+            --black-hover: #27272a;
+
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+
+            --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            line-height: 1.5;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes blinkCaret {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.25; }
+        }
+
+        /* ==========================================================================
+           2. TOP STICKY BAR
+           ========================================================================== */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0.85rem 1.5rem;
+        }
+
+        .topbar-inner {
+            max-width: 1320px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.9rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .brand-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--black);
+            color: #ffffff;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .brand-titles h1 {
+            font-size: 1.02rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            line-height: 1.2;
+        }
+
+        .brand-titles span {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .controls-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.55rem;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 0 0.75rem;
+            height: 38px;
+        }
+
+        .input-group:focus-within {
+            border-color: var(--border-dark);
+            background: var(--bg-main);
+        }
+
+        .input-group svg {
+            color: var(--text-secondary);
+            flex-shrink: 0;
+        }
+
+        #studentNameInput {
+            border: none;
+            background: transparent;
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            font-size: 0.84rem;
+            font-weight: 600;
+            width: 195px;
+            outline: none;
+        }
+
+        #studentNameInput::placeholder {
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        #courseSelect {
+            border: none;
+            background: transparent;
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            font-size: 0.84rem;
+            font-weight: 600;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            height: 38px;
+            padding: 0 0.95rem;
+            border-radius: var(--radius-sm);
+            font-family: var(--font-sans);
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+            white-space: nowrap;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background: var(--black);
+            color: #ffffff;
+            border-color: var(--black);
+        }
+
+        .btn-primary:hover {
+            background: var(--black-hover);
+        }
+
+        .btn-secondary {
+            background: var(--bg-main);
+            color: var(--text-primary);
+            border-color: var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-subtle);
+            border-color: var(--border-strong);
+        }
+
+        .btn-lg {
+            height: 44px;
+            padding: 0 1.4rem;
+            font-size: 0.88rem;
+            border-radius: var(--radius-md);
+        }
+
+        /* ==========================================================================
+           3. LAYOUT PRINCIPAL, RESUMEN DE 4 TARJETAS Y FILTROS DE BLOQUE
+           ========================================================================== */
+        .container {
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 1.75rem 1.5rem 4rem;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .summary-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1.15rem 1.3rem;
+        }
+
+        .summary-label {
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            margin-bottom: 0.35rem;
+        }
+
+        .summary-value {
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+            font-size: 1.65rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            line-height: 1.15;
+        }
+
+        .summary-sub {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 0.3rem;
+        }
+
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 1.75rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .filter-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+        }
+
+        .filter-pill {
+            background: var(--bg-main);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 0.45rem 0.9rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.14s ease;
+        }
+
+        .filter-pill:hover {
+            background: var(--bg-surface);
+            color: var(--text-primary);
+            border-color: var(--border-strong);
+        }
+
+        .filter-pill.active {
+            background: var(--black);
+            color: #ffffff;
+            border-color: var(--black);
+        }
+
+        /* ==========================================================================
+           4. BLOQUES Y TARJETAS DE PRUEBAS
+           ========================================================================== */
+        .block-section {
+            margin-bottom: 2.5rem;
+            animation: fadeIn 0.18s ease;
+        }
+
+        .block-header {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            padding-bottom: 0.65rem;
+            margin-bottom: 1.1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .block-tag {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 700;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            padding: 0.18rem 0.55rem;
+            border-radius: 4px;
+            color: var(--text-primary);
+        }
+
+        .block-header h2 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        .tests-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+            gap: 1rem;
+        }
+
+        .test-card {
+            background: var(--bg-main);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+        }
+
+        .test-card:hover {
+            border-color: var(--border-dark);
+            background: var(--bg-surface);
+            transform: translateY(-2px);
+        }
+
+        .test-card.is-apto {
+            border-left: 3px solid var(--black);
+        }
+
+        .card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.85rem;
+        }
+
+        .card-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-sm);
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-primary);
+        }
+
+        .badge {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .badge-pending {
+            background: var(--bg-surface);
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+        }
+
+        .badge-apto {
+            background: var(--black);
+            color: #ffffff;
+            border: 1px solid var(--black);
+        }
+
+        .badge-no-apto {
+            background: var(--bg-subtle);
+            color: var(--text-secondary);
+            border: 1px dashed var(--border-strong);
+        }
+
+        .card-title {
+            font-size: 0.96rem;
+            font-weight: 700;
+            margin-bottom: 0.28rem;
+        }
+
+        .card-desc {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.95rem;
+            line-height: 1.42;
+        }
+
+        .card-stats {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 0.55rem 0.75rem;
+            font-size: 0.77rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .stat-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stat-line span:first-child {
+            color: var(--text-secondary);
+        }
+
+        .stat-line strong {
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        /* ==========================================================================
+           5. MODAL DE JUEGO AMPLIO Y MODALES AUXILIARES
+           ========================================================================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(17, 17, 17, 0.54);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 300;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .game-modal {
+            background: var(--bg-main);
+            border: 1px solid var(--border-dark);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 900px;
+            max-height: 92vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            animation: fadeIn 0.18s ease;
+        }
+
+        .game-modal-header {
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0.95rem 1.35rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .game-modal-title {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+        }
+
+        .game-modal-title h3 {
+            font-size: 1.05rem;
+            font-weight: 800;
+        }
+
+        .game-modal-meta {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: var(--font-mono);
+            font-size: 0.76rem;
+        }
+
+        .meta-chip {
+            background: var(--bg-main);
+            border: 1px solid var(--border-color);
+            padding: 0.28rem 0.65rem;
+            border-radius: 4px;
+            font-weight: 700;
+        }
+
+        .game-stage {
+            position: relative;
+            background: var(--bg-main);
+            min-height: 465px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.75rem;
+            overflow-y: auto;
+            user-select: none;
+        }
+
+        .stage-hud {
+            position: absolute;
+            top: 1rem;
+            left: 1.25rem;
+            right: 1.25rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .hud-pill {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            padding: 0.32rem 0.75rem;
+            border-radius: var(--radius-sm);
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .intro-panel {
+            text-align: center;
+            max-width: 540px;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .intro-panel h4 {
+            font-size: 1.42rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .intro-panel p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .target-box {
+            display: inline-block;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 0.45rem 0.95rem;
+            font-family: var(--font-mono);
+            font-size: 0.82rem;
+            font-weight: 700;
+            margin-bottom: 1.35rem;
+        }
+
+        .result-summary {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1.15rem 1.4rem;
+            margin: 1rem 0 1.4rem;
+            text-align: left;
+            font-size: 0.86rem;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.35rem 0;
+            border-bottom: 1px solid var(--border-color);
+            gap: 1rem;
+        }
+
+        .result-row:last-child {
+            border-bottom: none;
+        }
+
+        /* ==========================================================================
+           6. ESTILOS ESPECÍFICOS DE LAS 16 PRUEBAS
+           ========================================================================== */
+        /* 01 & 02: Reacción Visual y Auditiva */
+        .reaction-surface {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            text-align: center;
+            padding: 2rem;
+        }
+        .surface-wait { background: #27272a; color: #ffffff; }
+        .surface-go { background: #16a34a; color: #ffffff; }
+        .surface-warn { background: var(--bg-subtle); color: var(--text-primary); }
+        .surface-audio { background: #111111; color: #ffffff; }
+        .surface-big { font-size: clamp(1.7rem, 3.5vw, 2.4rem); font-weight: 800; letter-spacing: -0.02em; margin-bottom: 0.4rem; }
+        .surface-sub { font-size: 0.94rem; opacity: 0.88; }
+
+        /* 03 & 04: Aim & Tracking */
+        .arena-canvas {
+            width: 100%;
+            height: 400px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            cursor: crosshair;
+            display: block;
+            margin-top: 1.5rem;
+        }
+
+        /* 05: CPS */
+        .cps-circle {
+            width: 210px;
+            height: 210px;
+            border-radius: 50%;
+            background: var(--bg-main);
+            border: 2.5px solid var(--black);
+            color: var(--black);
+            font-size: 1.2rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.04s ease, background-color 0.05s ease;
+        }
+        .cps-circle:active {
+            transform: scale(0.95);
+            background: var(--black);
+            color: #ffffff;
+        }
+        .progress-track {
+            width: 100%;
+            max-width: 360px;
+            height: 8px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+            border-radius: 99px;
+            overflow: hidden;
+            margin-top: 1.25rem;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--black);
+        }
+
+        /* 06: Mecanografía (El Principito) */
+        .typing-wrapper {
+            width: 100%;
+            max-width: 720px;
+            margin-top: 1.75rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .typing-box {
+            width: 100%;
+            max-width: 720px;
+            background: #f8f9fa;
+            border: 1.5px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 24px 28px;
+            font-family: var(--font-mono);
+            font-size: 1.2rem;
+            line-height: 1.9;
+            color: #9ca3af;
+            text-align: left;
+            white-space: normal;
+            word-wrap: break-word;
+            cursor: text;
+            position: relative;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+        .typing-box:focus-within, .typing-box.active {
+            border-color: var(--black);
+            background: var(--bg-main);
+        }
+        .typing-word {
+            display: inline-block;
+            white-space: nowrap;
+        }
+        .t-char {
+            position: relative;
+            border-radius: 3px;
+            transition: color 0.06s ease, background-color 0.06s ease;
+        }
+        .t-char.space {
+            display: inline;
+            white-space: pre-wrap;
+        }
+        .t-char.correct {
+            color: #111111;
+            font-weight: 700;
+        }
+        .t-char.incorrect {
+            color: #dc2626;
+            background: #fee2e2;
+            font-weight: 700;
+        }
+        .t-char.current {
+            background: #e5e7eb;
+            color: #111111;
+            border-bottom: 2.5px solid var(--black);
+        }
+        .t-char.current::before {
+            content: "";
+            position: absolute;
+            left: -1px;
+            top: 2px;
+            bottom: 2px;
+            width: 2px;
+            background: var(--black);
+            animation: blinkCaret 0.9s infinite;
+        }
+        .typing-hidden-input {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 1px;
+            height: 1px;
+            opacity: 0.01;
+            border: none;
+            outline: none;
+            resize: none;
+            background: transparent;
+            color: transparent;
+            caret-color: transparent;
+        }
+        .typing-box {
+            width: 100%;
+            background: var(--bg-surface);
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1.5rem 1.75rem;
+            font-family: var(--font-mono);
+            font-size: clamp(1.05rem, 2.1vw, 1.3rem);
+            line-height: 1.75;
+            color: var(--text-muted);
+            cursor: text;
+            position: relative;
+            transition: border-color 0.15s ease;
+        }
+        .typing-box:focus-within, .typing-box.active {
+            border-color: var(--black);
+            background: var(--bg-main);
+        }
+        .t-char {
+            position: relative;
+            border-radius: 2px;
+        }
+        .t-char.correct {
+            color: #111111;
+            font-weight: 700;
+        }
+        .t-char.incorrect {
+            color: #b91c1c;
+            background: #fee2e2;
+            text-decoration: underline;
+            font-weight: 700;
+        }
+        .t-char.current {
+            background: var(--bg-subtle);
+            color: #111111;
+        }
+        .t-char.current::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 2px;
+            bottom: 2px;
+            width: 2px;
+            background: var(--black);
+            animation: blinkCaret 0.9s infinite;
+        }
+        .typing-hidden-input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+            width: 1px;
+            height: 1px;
+        }
+
+        /* 07 & 09: Simon & Visual Memory */
+        .grid-matrix {
+            display: grid;
+            gap: 10px;
+            width: 100%;
+            max-width: 340px;
+            aspect-ratio: 1 / 1;
+            margin-top: 1.25rem;
+        }
+        .grid-cell {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-strong);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.08s ease, transform 0.08s ease;
+        }
+        .grid-cell.lit {
+            background: var(--black);
+            border-color: var(--black);
+            transform: scale(0.97);
+        }
+        .grid-cell.wrong {
+            background: #d0d5dd;
+            border: 2px dashed var(--black);
+        }
+
+        /* 08: Chimp Test */
+        .chimp-area {
+            position: relative;
+            width: 100%;
+            height: 385px;
+            max-width: 720px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            margin-top: 1.4rem;
+        }
+        .chimp-tile {
+            position: absolute;
+            width: 48px;
+            height: 48px;
+            border-radius: 8px;
+            background: var(--bg-main);
+            border: 2px solid var(--black);
+            color: var(--black);
+            font-family: var(--font-mono);
+            font-size: 1.2rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .chimp-tile.masked {
+            background: var(--black);
+            color: transparent;
+        }
+
+        /* 10: Number Memory */
+        .big-digits {
+            font-family: var(--font-mono);
+            font-size: clamp(2rem, 5vw, 3.1rem);
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            margin: 1rem 0;
+            word-break: break-all;
+            text-align: center;
+        }
+        .digit-input {
+            font-family: var(--font-mono);
+            font-size: 1.4rem;
+            text-align: center;
+            padding: 0.65rem 1rem;
+            border: 2px solid var(--black);
+            border-radius: var(--radius-sm);
+            width: 100%;
+            max-width: 320px;
+            outline: none;
+            margin-bottom: 1rem;
+        }
+
+        /* 11: Verbal Memory */
+        .verbal-display {
+            font-size: clamp(2rem, 4.5vw, 3rem);
+            font-weight: 800;
+            margin: 1.5rem 0 2rem;
+        }
+
+        /* 12: Stroop */
+        .stroop-word {
+            font-size: clamp(2.5rem, 5.5vw, 3.8rem);
+            font-weight: 900;
+            letter-spacing: 0.05em;
+            padding: 0.6rem 1.8rem;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            margin: 1.2rem 0 1.65rem;
+        }
+        .stroop-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.7rem;
+            width: 100%;
+            max-width: 360px;
+        }
+
+        /* 13: Hue Test */
+        .hue-matrix {
+            display: grid;
+            gap: 8px;
+            width: 100%;
+            max-width: 345px;
+            aspect-ratio: 1 / 1;
+            margin-top: 1.25rem;
+        }
+        .hue-cell {
+            border-radius: 8px;
+            cursor: pointer;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+        }
+
+        /* 14: Internal Clock */
+        .clock-readout {
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+            font-size: 2.75rem;
+            font-weight: 800;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1.2rem 2.1rem;
+            margin: 1.2rem 0;
+        }
+
+        /* 15: Spatial Rotation */
+        .rot-model {
+            background: var(--bg-surface);
+            border: 2px solid var(--black);
+            border-radius: var(--radius-md);
+            padding: 0.7rem;
+            margin-top: 1.25rem;
+            margin-bottom: 1.1rem;
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .rot-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.85rem;
+            width: 100%;
+            max-width: 440px;
+        }
+        @media (min-width: 640px) {
+            .rot-options {
+                grid-template-columns: repeat(4, 1fr);
+                max-width: 580px;
+            }
+        }
+        .rot-btn {
+            background: var(--bg-main);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 0.8rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: border-color 0.14s ease, transform 0.1s ease;
+        }
+        .rot-btn:hover {
+            border-color: var(--black);
+            transform: translateY(-2px);
+        }
+
+        /* 16: RSVP Reader */
+        .rsvp-box {
+            width: 100%;
+            max-width: 480px;
+            height: 135px;
+            background: var(--bg-surface);
+            border: 1.5px solid var(--black);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.1rem;
+            font-weight: 800;
+            position: relative;
+            margin: 1.25rem 0;
+        }
+        .rsvp-box::before, .rsvp-box::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            width: 2px;
+            height: 10px;
+            background: var(--black);
+            transform: translateX(-50%);
+        }
+        .rsvp-box::before { top: 8px; }
+        .rsvp-box::after { bottom: 8px; }
+        .rsvp-choices {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            width: 100%;
+            max-width: 480px;
+            margin-top: 1rem;
+        }
+
+        /* ==========================================================================
+           7. MODALES AUXILIARES Y TOAST
+           ========================================================================== */
+        .dialog-card {
+            background: var(--bg-main);
+            border: 1px solid var(--border-dark);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 460px;
+            padding: 1.5rem;
+            animation: fadeIn 0.18s ease;
+        }
+
+        .dialog-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.65rem;
+        }
+
+        .dialog-header h3 {
+            font-size: 1.08rem;
+            font-weight: 800;
+        }
+
+        .dialog-input {
+            width: 100%;
+            height: 42px;
+            padding: 0 0.85rem;
+            border: 1.5px solid var(--black);
+            border-radius: var(--radius-sm);
+            font-family: var(--font-sans);
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin: 0.85rem 0 1.2rem;
+            outline: none;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            background: var(--black);
+            color: #ffffff;
+            font-size: 0.83rem;
+            font-weight: 600;
+            padding: 0.85rem 1.25rem;
+            border-radius: var(--radius-sm);
+            max-width: 430px;
+            z-index: 900;
+            transform: translateY(160%);
+            transition: transform 0.22s ease;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- BARRA SUPERIOR STICKY -->
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <div class="brand-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                    </svg>
+                </div>
+                <div class="brand-titles">
+                    <h1>COGNITIVE ARENA</h1>
+                    <span>Laboratorio de Destreza Cognitiva y Motora · 16 Pruebas</span>
+                </div>
+            </div>
+
+            <div class="controls-bar">
+                <div class="input-group">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                    <input type="text" id="studentNameInput" placeholder="Nombre del alumno" maxlength="40" autocomplete="off">
+                </div>
+
+                <div class="input-group">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                        <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                    </svg>
+                    <select id="courseSelect" aria-label="Selector de curso">
+                        <option value="1eso">1º ESO (12-13 años)</option>
+                        <option value="4eso">4º ESO (15-16 años)</option>
+                        <option value="free" selected="selected">Modo Libre</option>
+                    </select>
+                </div>
+
+                <input type="file" id="importJsonInput" accept=".json,application/json" hidden="">
+                <button type="button" class="btn btn-secondary" id="btnImportProgress">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    Cargar Progreso
+                </button>
+
+                <button type="button" class="btn btn-primary" id="btnDirectExport">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    Exportar JSON
+                </button>
+
+                <button type="button" class="btn btn-secondary" id="btnResetAll">Reiniciar</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="container">
+        <!-- RESUMEN SUPERIOR (4 TARJETAS) -->
+        <section class="summary-grid" aria-label="Resumen de evaluación">
+            <div class="summary-card">
+                <div class="summary-label">Índice Global</div>
+                <div class="summary-value" id="sumGlobalIndex">0 <span style="font-size: 0.95rem; font-weight: 500; color: var(--text-muted);">/ 1000</span></div>
+                <div class="summary-sub">Media normalizada de las 16 pruebas</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-label">Pruebas Aptas</div>
+                <div class="summary-value" id="sumPassed">0 / 16</div>
+                <div class="summary-sub" id="sumPassedSub">Modo libre sin nota de corte</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-label">Pruebas Completadas</div>
+                <div class="summary-value" id="sumCompleted">0 / 16</div>
+                <div class="summary-sub">Evaluaciones con marca registrada</div>
+            </div>
+            <div class="summary-card">
+                <div class="summary-label">Bloque Destacado</div>
+                <div class="summary-value" id="sumTopBlock" style="font-family: var(--font-sans); font-size: 1.25rem;">—</div>
+                <div class="summary-sub" id="sumTopBlockSub">Completa pruebas para analizar</div>
+            </div>
+        </section>
+
+        <!-- FILTROS POR BLOQUE -->
+        <nav class="filter-bar" aria-label="Filtros por bloque cognitivo">
+            <div class="filter-pills" id="blockFilterPills">
+                <button type="button" class="filter-pill active" data-block="ALL">Todas (16)</button>
+                <button type="button" class="filter-pill" data-block="A">Bloque A: Velocidad y Reflejos (6)</button>
+                <button type="button" class="filter-pill" data-block="B">Bloque B: Memoria (5)</button>
+                <button type="button" class="filter-pill" data-block="C">Bloque C: Percepción y Lógica (5)</button>
+            </div>
+            <div style="font-size: 0.78rem; color: var(--text-muted); font-family: var(--font-mono);" id="activeCourseBanner">BAREMO ACTIVO: MODO LIBRE</div>
+        </nav>
+
+        <!-- CONTENEDOR DE BLOQUES Y TARJETAS -->
+        <div id="blocksRoot">
+                    <section class="block-section">
+                        <div class="block-header">
+                            <span class="block-tag">BLOQUE A</span>
+                            <h2>Bloque A · Velocidad y Reflejos</h2>
+                        </div>
+                        <div class="tests-grid">
+                        <article class="test-card " data-test-id="reaction" tabindex="0" role="button">
+                            <div>
+                                <div class="card-top">
+                                    <div class="card-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></div>
+                                    <span class="badge badge-pending">Pendiente</span>
+                                </div>
+                                <div class="card-title">01. Reacción Visual</div>
+                                <div class="card-desc">Espera aleatoria 2–5s. Pulsa al instante cuando la pantalla cambie a verde (media de 3 intentos).</div>
+                            </div>
+                            <div class="card-stats">
+                                <div class="stat-line">
+                                    <span>Mejor marca</span>
+                                    <strong>—</strong>
+                                </div>
+                                <div class="stat-line">
+                                    <span>Mínimo (1º / 4º ESO)</span>
+                                    <strong>340 ms / 275 ms</strong>
+                                </div>
+                                <div class="stat-line">
+                                    <span>Puntos normalizados</span>
+                                    <strong>0 / 1000</strong>
+                                </div>
+                            </div>
+                        </article>
+                    
+                        <article class="test-card " data-test-id="audio" tabindex="0" role="button">
+                            <div>
+                                <div class="card-top">
+                                    <div class="card-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg></div>
+                                    <span class="badge badge-pending">Pendiente</span>
+                                </div>
+                                <div class="card-title">02. Reacción Auditiva</div>
+                                <div class="card-desc">Pantalla oscura minimalista. Pulsa al escuchar el tono puro de 440Hz (media de 3 intentos).</div>
+                            </div>
+                            <div class="card-stats">
+                                <div class="stat-line">
+                                    <span>Mejor marca</span>
+                                    <strong>—</strong>
+                                </div>
+                                <div class="stat-line">
+                                    <span>Mínimo (1º / 4º ESO)</span>
+                                    <strong>320 ms / 255 ms</strong>
+                                </div>
+                                <div class="stat-line">
+                                    <span>Puntos normalizados</span>
+                                    <strong>0 / 1000</strong>
+                                </div>
+                            </div>
+                        </article>
+                    
+                        <article class="test-card " data-test-id="aim" tabindex="0" role="button">
+                            <div>
+                                <div class="card-top">
+                                    <div class="card-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg></div>
+                                    <span class="badge badge-pending">Pendiente</span>
+                                </div>
+                                <div class="card-title">03. Puntería Dinámica</div>
+                                <div class="card-desc">Elimina 25 objetivos circulares SVG que aparecen en posiciones aleatorias.</div>
+                            </div>
+                            <div class="card-stats">
+                                <div class="stat-line">
+                                    <span>Mejor marca</span>
+                                    <strong>—</strong>
+                                </div>
+                                <div class="stat-line">
+                                    <span>Mínimo (1º / 4º ESO)</span>
+                                    <strong>650 ms / 500 ms</strong>
+                                </div>
+                                <div class="stat-line">
+                                    <span>Puntos normalizados</span>
+                                    <strong>0 / 1000</strong>
+                                </div>
+                            </div>
+                        </article>
+                    
+                        <article class="test-card " data-test-id="tracking" tabindex="0" role="button">
+                            <div>
+                                <div class="card-top">
+                                    <div class="card-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="3" x2="12" y2="7"></line><line x1="12" y1="17" x2="12" y2="21"></line><line x1="3" y1="12" x2="7" y2="12"></line><line x1="17" y1="12" x2="21" y2="12"></line></svg></div>
+                                    <span class="badge badge-pending">Pendiente</span>
+                                </div>
+                                <div class="card-title">04. Rastreo de Objetivo</div>
+                                <div class="card-desc">Mantén el cursor dentro del círculo móvil con trayectoria suave durante 12 segundos.</div>
+                            </div>
+                            <div class="card-stats">
+                                <div class="stat-line">
+                                    <span>Mejor marca</span>
+                                    <strong>—</strong>
+                                </div>
+                                <div class="stat-line">
+                                    <span>Mínimo (1º / 4º ESO)</span>
+                                    <strong>65.0% / 80.0%</strong>
+                                </div>
+                                <div class="stat-line">
+                                    <span>Puntos normalizados</span>
+                                    <strong>0 / 1000</strong>
+                                </div>
+                            </div>
+                        </article>
+                    
+                        <article class="test-card " data-test-id="cps" tabindex="0" role="button">
+                            <div>
+                                <div class="card-top">
+                                    <div class="card-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="3" width="12" height="18" rx="6"></rect><line x1="12" y1="7" x2="12" y2="11"></line></svg></div>
+                                    <span class="badge badge-pending">Pendiente</span>
+                                </div>
+                                <div class="card-title">05. Velocidad CPS Burst</div>
+                                <div class="card-desc">Máximos clics por segundo durante 5 segundos con indicador visual de ritmo.</div>
+                            </div>
+                            <div class="card-stats">
+                                <div class="stat-line">
+                                    <span>Mejor marca</span>
+                                    <strong>—</strong>
+                                </div>
+                                <div class="stat-line">
+                                    <span>Mínimo (1º / 4º ESO)</span>
+                                    <strong>5.50 CPS / 7.00 CPS</strong>
+                                </div>
+                                <div class="stat-line">
+                                    <span>Puntos normalizados</span>
+                                    <strong>0 / 1000</strong>
+                                </div>
+                            </div>
+                        </article>
+                    
+                        <article class="test-card " data-test-id="typing" tabindex="0" role="button">
+                            <div>
+                                <div class="card-top">
+                                    <div class="card-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="6" y1="9" x2="6.01" y2="9"></line><line x1="10" y1="9" x2="10.01" y2="9"></line><line x1="14" y1="9" x2="14.01" y2="9"></line><line x1="18" y1="9" x2="18.01" y2="9"></line><line x1="7" y1="15" x2="17" y2="15"></line></svg></div>
+                                    <span class="badge badge-pending">Pendiente</span>
+                                </div>
+                                <div class="card-title">06. Mecanografía (El Principito)</div>
+                                <div class="card-desc">Teclea con precisión (&gt;85%) el fragmento literario del Principito y el zorro.</div>
+                            </div>
+                            <div class="card-stats">
+                                <div class="stat-line">
+                                    <span>Mejor marca</span>
+                                    <strong>—</strong>
+                                </div>
+                                <div class="stat-line">
+                                    <span>Mínimo (1º / 4º ESO)</span>
+                                    <strong>25 PPM / 38 PPM</strong>
+                                </div>
+                                <div class="stat-line">
+                                    <span>Puntos normalizados</span>
+                                    <strong>0 / 1000</strong>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                    </section>
+                
+                    <section class="block-section">
+                        <div class="block-header">
+                            <span class="block-tag">BLOQUE B</span>
+                            <h2>Bloque B · Memoria de Trabajo y Espacial</h2>
+                        </div>
+                        <div class="tests-grid">
+                        <article class="test-card " data-test-id="simon" tabindex="0" role="button">
+                            <div>
+                                <div class="card-top">
+                                    <div class="card-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg></div>
+                                    <span class="badge badge-pending">Pendiente</span>
+                                </div>
+                                <div class="card-title">07. Memoria Secuencial</div>
+                                <div class="card-desc">Cuadrícula 3x3 que ilumina una secuencia creciente con tonos musicales.</div>
+                            </div>
+                            <div class="card-stats">
+                                <div class="stat-line">
+                                    <span>Mejor marca</span>
+                                    <strong>—</strong>
+                                </div>
+                                <div class="stat-line">
+                                    <span>Mínimo (1º / 4º ESO)</span>
+                                    <strong>Nivel 6 / Nivel 8</strong>
+                                </div>
+                                <div class="stat-line">
+                                    <span>Puntos normalizados</span>
+                                    <strong>0 / 1000</strong>
+                                </div>
+                            </div>
+                        </article>
+                    
+                        <article class="test-card " data-test-id="chimp" tabindex="0" role="button">
+                            <div>
+                                <div class="card-top">
+                                    <div class="card-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3"></path><path d="M9 20h6"></path><path d="M12 4v16"></path></svg></div>
+                                    <span class="badge badge-pending">Pendiente</span>
+                                </div>
+                                <div class="card-title">08. Memoria Espacial (Chimp)</div>
+                                <div class="card-desc">Números del 1 al N; al pulsar el 1 se ocultan los demás y debes seguir en orden.</div>
+                            </div>
+                            <div class="card-stats">
+                                <div class="stat-line">
+                                    <span>Mejor marca</span>
+                                    <strong>—</strong>
+                                </div>
+                                <div class="stat-line">
+                                    <span>Mínimo (1º / 4º ESO)</span>
+                                    <strong>Nivel 6 / Nivel 8</strong>
+                                </div>
+                                <div class="stat-line">
+                                    <span>Puntos normalizados</span>
+                                    <strong>0 / 1000</strong>
+                                </div>
+                            </div>
+                        </article>
+                    
+                        <article class="test-card " data-test-id="visual" tabindex="0" role="button">
+                            <div>
+                                <div class="card-top">
+                                    <div class="card-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg></div>
+                                    <span class="badge badge-pending">Pendiente</span>
+                                </div>
+                                <div class="card-title">09. Memoria de Patrones</div>
+                                <div class="card-desc">Matriz creciente (3x3, 4x4, 5x5...) iluminada durante 1.4s para reproducir el patrón.</div>
+                            </div>
+                            <div class="card-stats">
+                                <div class="stat-line">
+                                    <span>Mejor marca</span>
+                                    <strong>—</strong>
+                                </div>
+                                <div class="stat-line">
+                                    <span>Mínimo (1º / 4º ESO)</span>
+                                    <strong>Nivel 6 / Nivel 8</strong>
+                                </div>
+                                <div class="stat-line">
+                                    <span>Puntos normalizados</span>
+                                    <strong>0 / 1000</strong>
+                                </div>
+                            </div>
+                        </article>
+                    
+                        <article class="test-card " data-test-id="number" tabindex="0" role="button">
+                            <div>
+                                <div class="card-top">
+                                    <div class="card-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="9" x2="20" y2="9"></line><line x1="4" y1="15" x2="20" y2="15"></line><line x1="10" y1="3" x2="8" y2="21"></line><line x1="16" y1="3" x2="14" y2="21"></line></svg></div>
+                                    <span class="badge badge-pending">Pendiente</span>
+                                </div>
+                                <div class="card-title">10. Memoria Numérica</div>
+                                <div class="card-desc">Cadena de números que suma +1 dígito por nivel con barra de tiempo.</div>
+                            </div>
+                            <div class="card-stats">
+                                <div class="stat-line">
+                                    <span>Mejor marca</span>
+                                    <strong>—</strong>
+                                </div>
+                                <div class="stat-line">
+                                    <span>Mínimo (1º / 4º ESO)</span>
+                                    <strong>7 dígitos / 9 dígitos</strong>
+                                </div>
+                                <div class="stat-line">
+                                    <span>Puntos normalizados</span>
+                                    <strong>0 / 1000</strong>
+                                </div>
+                            </div>
+                        </article>
+                    
+                        <article class="test-card " data-test-id="verbal" tabindex="0" role="button">
+                            <div>
+                                <div class="card-top">
+                                    <div class="card-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg></div>
+                                    <span class="badge badge-pending">Pendiente</span>
+                                </div>
+                                <div class="card-title">11. Memoria Verbal</div>
+                                <div class="card-desc">Flujo de palabras en español donde decidir si es VISTA o NUEVA (3 vidas).</div>
+                            </div>
+                            <div class="card-stats">
+                                <div class="stat-line">
+                                    <span>Mejor marca</span>
+                                    <strong>—</strong>
+                                </div>
+                                <div class="stat-line">
+                                    <span>Mínimo (1º / 4º ESO)</span>
+                                    <strong>22 pts / 35 pts</strong>
+                                </div>
+                                <div class="stat-line">
+                                    <span>Puntos normalizados</span>
+                                    <strong>0 / 1000</strong>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                    </section>
+                
+                    <section class="block-section">
+                        <div class="block-header">
+                            <span class="block-tag">BLOQUE C</span>
+                            <h2>Bloque C · Percepción y Lógica</h2>
+                        </div>
+                        <div class="tests-grid">
+                        <article class="test-card " data-test-id="stroop" tabindex="0" role="button">
+                            <div>
+                                <div class="card-top">
+                                    <div class="card-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg></div>
+                                    <span class="badge badge-pending">Pendiente</span>
+                                </div>
+                                <div class="card-title">12. Efecto Stroop</div>
+                                <div class="card-desc">Durante 30s selecciona el COLOR DE LA TINTA ignorando la palabra escrita.</div>
+                            </div>
+                            <div class="card-stats">
+                                <div class="stat-line">
+                                    <span>Mejor marca</span>
+                                    <strong>—</strong>
+                                </div>
+                                <div class="stat-line">
+                                    <span>Mínimo (1º / 4º ESO)</span>
+                                    <strong>16 pts / 24 pts</strong>
+                                </div>
+                                <div class="stat-line">
+                                    <span>Puntos normalizados</span>
+                                    <strong>0 / 1000</strong>
+                                </div>
+                            </div>
+                        </article>
+                    
+                        <article class="test-card " data-test-id="hue" tabindex="0" role="button">
+                            <div>
+                                <div class="card-top">
+                                    <div class="card-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 0 0 18z"></path></svg></div>
+                                    <span class="badge badge-pending">Pendiente</span>
+                                </div>
+                                <div class="card-title">13. Percepción Cromática</div>
+                                <div class="card-desc">Cuadrícula creciente donde un cuadro tiene una diferencia sutil de luminosidad/tono.</div>
+                            </div>
+                            <div class="card-stats">
+                                <div class="stat-line">
+                                    <span>Mejor marca</span>
+                                    <strong>—</strong>
+                                </div>
+                                <div class="stat-line">
+                                    <span>Mínimo (1º / 4º ESO)</span>
+                                    <strong>Nivel 12 / Nivel 17</strong>
+                                </div>
+                                <div class="stat-line">
+                                    <span>Puntos normalizados</span>
+                                    <strong>0 / 1000</strong>
+                                </div>
+                            </div>
+                        </article>
+                    
+                        <article class="test-card " data-test-id="clock" tabindex="0" role="button">
+                            <div>
+                                <div class="card-top">
+                                    <div class="card-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg></div>
+                                    <span class="badge badge-pending">Pendiente</span>
+                                </div>
+                                <div class="card-title">14. Reloj Interno (5.000s)</div>
+                                <div class="card-desc">Cronómetro oculto que debes detener lo más cerca posible de 5.000 segundos.</div>
+                            </div>
+                            <div class="card-stats">
+                                <div class="stat-line">
+                                    <span>Mejor marca</span>
+                                    <strong>—</strong>
+                                </div>
+                                <div class="stat-line">
+                                    <span>Mínimo (1º / 4º ESO)</span>
+                                    <strong>450 ms / 280 ms</strong>
+                                </div>
+                                <div class="stat-line">
+                                    <span>Puntos normalizados</span>
+                                    <strong>0 / 1000</strong>
+                                </div>
+                            </div>
+                        </article>
+                    
+                        <article class="test-card " data-test-id="rotation" tabindex="0" role="button">
+                            <div>
+                                <div class="card-top">
+                                    <div class="card-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2v6h-6"></path><path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path><path d="M3 22v-6h6"></path><path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path></svg></div>
+                                    <span class="badge badge-pending">Pendiente</span>
+                                </div>
+                                <div class="card-title">15. Rotación Mental 2D</div>
+                                <div class="card-desc">10 ejercicios con figuras asimétricas SVG: elige la rotación válida descartando espejos.</div>
+                            </div>
+                            <div class="card-stats">
+                                <div class="stat-line">
+                                    <span>Mejor marca</span>
+                                    <strong>—</strong>
+                                </div>
+                                <div class="stat-line">
+                                    <span>Mínimo (1º / 4º ESO)</span>
+                                    <strong>6/10 / 8/10</strong>
+                                </div>
+                                <div class="stat-line">
+                                    <span>Puntos normalizados</span>
+                                    <strong>0 / 1000</strong>
+                                </div>
+                            </div>
+                        </article>
+                    
+                        <article class="test-card " data-test-id="rsvp" tabindex="0" role="button">
+                            <div>
+                                <div class="card-top">
+                                    <div class="card-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12h4"></path><path d="M2 18h10"></path><path d="M2 6h14"></path><polygon points="18 6 22 12 18 18 18 6"></polygon></svg></div>
+                                    <span class="badge badge-pending">Pendiente</span>
+                                </div>
+                                <div class="card-title">16. Lectura Veloz RSVP</div>
+                                <div class="card-desc">Párrafo presentado palabra por palabra con pregunta rápida de comprensión.</div>
+                            </div>
+                            <div class="card-stats">
+                                <div class="stat-line">
+                                    <span>Mejor marca</span>
+                                    <strong>—</strong>
+                                </div>
+                                <div class="stat-line">
+                                    <span>Mínimo (1º / 4º ESO)</span>
+                                    <strong>240 PPM / 340 PPM</strong>
+                                </div>
+                                <div class="stat-line">
+                                    <span>Puntos normalizados</span>
+                                    <strong>0 / 1000</strong>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                    </section>
+                </div>
+    </main>
+
+    <!-- MODAL AMPLIO DE PRUEBA ACTIVA -->
+    <div class="modal-backdrop" id="gameModalBackdrop" role="dialog" aria-modal="true">
+        <div class="game-modal">
+            <div class="game-modal-header">
+                <div class="game-modal-title">
+                    <span class="block-tag" id="gmNum">01</span>
+                    <h3 id="gmTitle">Prueba</h3>
+                </div>
+                <div class="game-modal-meta">
+                    <span class="meta-chip" id="gmTargetChip">Mínimo: —</span>
+                    <span class="meta-chip" id="gmBestChip">Tu récord: —</span>
+                    <button type="button" class="btn btn-secondary" id="btnCloseGameModal" style="height: 32px; padding: 0 0.75rem;">Cerrar ✕</button>
+                </div>
+            </div>
+            <div class="game-stage" id="gameStage"></div>
+        </div>
+    </div>
+
+    <!-- MODAL NOMBRE OBLIGATORIO ANTES DE EXPORTAR -->
+    <div class="modal-backdrop" id="nameModalBackdrop" role="dialog" aria-modal="true">
+        <div class="dialog-card">
+            <div class="dialog-header">
+                <h3>Identificación del alumno</h3>
+                <button type="button" class="btn btn-secondary" id="btnCloseNameModal" style="height: 30px; padding: 0 0.6rem;">✕</button>
+            </div>
+            <p style="font-size: 0.86rem; color: var(--text-secondary);">
+                Escribe tu nombre y apellidos para generar el archivo <code>.json</code> que entregarás en Aules:
+            </p>
+            <input type="text" id="modalNameInput" class="dialog-input" placeholder="Ej: Laura Gómez" maxlength="40">
+            <div style="display: flex; justify-content: flex-end; gap: 0.55rem; flex-wrap: wrap;">
+                <button type="button" class="btn btn-secondary" id="btnUseDefaultAlumno">Usar "Alumno"</button>
+                <button type="button" class="btn btn-primary" id="btnConfirmNameDownload">Descargar .JSON</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CONFIRMACIÓN REINICIAR -->
+    <div class="modal-backdrop" id="resetModalBackdrop" role="dialog" aria-modal="true">
+        <div class="dialog-card">
+            <div class="dialog-header">
+                <h3>Reiniciar progreso</h3>
+                <button type="button" class="btn btn-secondary" id="btnCloseResetModal" style="height: 30px; padding: 0 0.6rem;">✕</button>
+            </div>
+            <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 1.25rem;">
+                Se eliminarán todas las marcas guardadas en este navegador para las 16 pruebas. ¿Deseas continuar?
+            </p>
+            <div style="display: flex; justify-content: flex-end; gap: 0.55rem;">
+                <button type="button" class="btn btn-secondary" id="btnCancelReset">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="btnConfirmReset">Sí, reiniciar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NOTIFICACIÓN TOAST -->
+    <div class="toast" id="toastBox" role="status" aria-live="polite"></div>
+
+    <script>
+    (function() {
+        "use strict";
+
+        /* ==========================================================================
+           1. SINTETIZADOR WEB AUDIO API (CERO DEPENDENCIAS EXTERNAS)
+           ========================================================================== */
+        const AudioSynth = {
+            ctx: null,
+            ensure() {
+                if (!this.ctx) {
+                    const Ctx = window.AudioContext || window.webkitAudioContext;
+                    if (Ctx) this.ctx = new Ctx();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            },
+            tone(freq = 440, duration = 0.12, type = 'sine', gainVal = 0.18) {
+                this.ensure();
+                if (!this.ctx) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                gain.gain.setValueAtTime(gainVal, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + duration);
+            },
+            click() { this.tone(620, 0.04, 'triangle', 0.11); },
+            keyTick() { this.tone(760 + Math.random() * 90, 0.024, 'triangle', 0.07); },
+            ok() {
+                this.tone(523.25, 0.08, 'sine', 0.16);
+                setTimeout(() => this.tone(659.25, 0.12, 'sine', 0.18), 60);
+            },
+            err() { this.tone(175, 0.18, 'sawtooth', 0.16); },
+            pure440() { this.tone(440, 0.35, 'sine', 0.35); }
+        };
+
+        /* ==========================================================================
+           2. ICONOS SVG INLINE
+           ========================================================================== */
+        const SVG_ICONS = {
+            reaction: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>',
+            audio: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>',
+            aim: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>',
+            tracking: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="3" x2="12" y2="7"></line><line x1="12" y1="17" x2="12" y2="21"></line><line x1="3" y1="12" x2="7" y2="12"></line><line x1="17" y1="12" x2="21" y2="12"></line></svg>',
+            cps: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="3" width="12" height="18" rx="6"></rect><line x1="12" y1="7" x2="12" y2="11"></line></svg>',
+            typing: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="6" y1="9" x2="6.01" y2="9"></line><line x1="10" y1="9" x2="10.01" y2="9"></line><line x1="14" y1="9" x2="14.01" y2="9"></line><line x1="18" y1="9" x2="18.01" y2="9"></line><line x1="7" y1="15" x2="17" y2="15"></line></svg>',
+            simon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>',
+            chimp: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3"></path><path d="M9 20h6"></path><path d="M12 4v16"></path></svg>',
+            visual: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>',
+            number: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="9" x2="20" y2="9"></line><line x1="4" y1="15" x2="20" y2="15"></line><line x1="10" y1="3" x2="8" y2="21"></line><line x1="16" y1="3" x2="14" y2="21"></line></svg>',
+            verbal: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>',
+            stroop: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>',
+            hue: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 0 0 18z"></path></svg>',
+            clock: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>',
+            rotation: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2v6h-6"></path><path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path><path d="M3 22v-6h6"></path><path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path></svg>',
+            rsvp: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12h4"></path><path d="M2 18h10"></path><path d="M2 6h14"></path><polygon points="18 6 22 12 18 18 18 6"></polygon></svg>'
+        };
+
+        /* ==========================================================================
+           3. CATÁLOGO COMPLETO DE LAS 16 PRUEBAS Y BAREMOS (1º ESO / 4º ESO)
+           ========================================================================== */
+        const TESTS = [
+            // BLOQUE A: VELOCIDAD Y REFLEJOS (6 PRUEBAS)
+            {
+                id: 'reaction', num: '01', block: 'A', name: 'Reacción Visual',
+                desc: 'Espera aleatoria 2–5s. Pulsa al instante cuando la pantalla cambie a verde (media de 3 intentos).',
+                unit: 'ms', lowerIsBetter: true,
+                min: { '1eso': 340, '4eso': 275 },
+                norm: v => clamp(Math.round(1000 - ((v - 160) / 300) * 850), 50, 1000)
+            },
+            {
+                id: 'audio', num: '02', block: 'A', name: 'Reacción Auditiva',
+                desc: 'Pantalla oscura minimalista. Pulsa al escuchar el tono puro de 440Hz (media de 3 intentos).',
+                unit: 'ms', lowerIsBetter: true,
+                min: { '1eso': 320, '4eso': 255 },
+                norm: v => clamp(Math.round(1000 - ((v - 145) / 300) * 850), 50, 1000)
+            },
+            {
+                id: 'aim', num: '03', block: 'A', name: 'Puntería Dinámica',
+                desc: 'Elimina 25 objetivos circulares SVG que aparecen en posiciones aleatorias.',
+                unit: 'ms', lowerIsBetter: true,
+                min: { '1eso': 650, '4eso': 500 },
+                norm: v => clamp(Math.round(1000 - ((v - 240) / 650) * 850), 50, 1000)
+            },
+            {
+                id: 'tracking', num: '04', block: 'A', name: 'Rastreo de Objetivo',
+                desc: 'Mantén el cursor dentro del círculo móvil con trayectoria suave durante 12 segundos.',
+                unit: '%', lowerIsBetter: false,
+                min: { '1eso': 65, '4eso': 80 },
+                norm: v => clamp(Math.round(v * 10), 0, 1000)
+            },
+            {
+                id: 'cps', num: '05', block: 'A', name: 'Velocidad CPS Burst',
+                desc: 'Máximos clics por segundo durante 5 segundos con indicador visual de ritmo.',
+                unit: 'CPS', lowerIsBetter: false,
+                min: { '1eso': 5.5, '4eso': 7.0 },
+                norm: v => clamp(Math.round((v / 12) * 1000), 50, 1000)
+            },
+            {
+                id: 'typing', num: '06', block: 'A', name: 'Mecanografía (El Principito)',
+                desc: 'Teclea con precisión (>85%) el fragmento literario del Principito y el zorro.',
+                unit: 'PPM', lowerIsBetter: false,
+                min: { '1eso': 25, '4eso': 38 },
+                norm: v => clamp(Math.round((v / 75) * 1000), 50, 1000)
+            },
+
+            // BLOQUE B: MEMORIA (5 PRUEBAS)
+            {
+                id: 'simon', num: '07', block: 'B', name: 'Memoria Secuencial',
+                desc: 'Cuadrícula 3x3 que ilumina una secuencia creciente con tonos musicales.',
+                unit: 'nivel', lowerIsBetter: false,
+                min: { '1eso': 6, '4eso': 8 },
+                norm: v => clamp(Math.round((v / 14) * 1000), 50, 1000)
+            },
+            {
+                id: 'chimp', num: '08', block: 'B', name: 'Memoria Espacial (Chimp)',
+                desc: 'Números del 1 al N; al pulsar el 1 se ocultan los demás y debes seguir en orden.',
+                unit: 'nivel', lowerIsBetter: false,
+                min: { '1eso': 6, '4eso': 8 },
+                norm: v => clamp(Math.round(((v - 3) / 9) * 1000), 50, 1000)
+            },
+            {
+                id: 'visual', num: '09', block: 'B', name: 'Memoria de Patrones',
+                desc: 'Matriz creciente (3x3, 4x4, 5x5...) iluminada durante 1.4s para reproducir el patrón.',
+                unit: 'nivel', lowerIsBetter: false,
+                min: { '1eso': 6, '4eso': 8 },
+                norm: v => clamp(Math.round((v / 13) * 1000), 50, 1000)
+            },
+            {
+                id: 'number', num: '10', block: 'B', name: 'Memoria Numérica',
+                desc: 'Cadena de números que suma +1 dígito por nivel con barra de tiempo.',
+                unit: 'dígitos', lowerIsBetter: false,
+                min: { '1eso': 7, '4eso': 9 },
+                norm: v => clamp(Math.round(((v - 3) / 10) * 1000), 50, 1000)
+            },
+            {
+                id: 'verbal', num: '11', block: 'B', name: 'Memoria Verbal',
+                desc: 'Flujo de palabras en español donde decidir si es VISTA o NUEVA (3 vidas).',
+                unit: 'pts', lowerIsBetter: false,
+                min: { '1eso': 22, '4eso': 35 },
+                norm: v => clamp(Math.round((v / 55) * 1000), 50, 1000)
+            },
+
+            // BLOQUE C: PERCEPCIÓN Y LÓGICA (5 PRUEBAS)
+            {
+                id: 'stroop', num: '12', block: 'C', name: 'Efecto Stroop',
+                desc: 'Durante 30s selecciona el COLOR DE LA TINTA ignorando la palabra escrita.',
+                unit: 'pts', lowerIsBetter: false,
+                min: { '1eso': 16, '4eso': 24 },
+                norm: v => clamp(Math.round((v / 36) * 1000), 50, 1000)
+            },
+            {
+                id: 'hue', num: '13', block: 'C', name: 'Percepción Cromática',
+                desc: 'Cuadrícula creciente donde un cuadro tiene una diferencia sutil de luminosidad/tono.',
+                unit: 'nivel', lowerIsBetter: false,
+                min: { '1eso': 12, '4eso': 17 },
+                norm: v => clamp(Math.round((v / 24) * 1000), 50, 1000)
+            },
+            {
+                id: 'clock', num: '14', block: 'C', name: 'Reloj Interno (5.000s)',
+                desc: 'Cronómetro oculto que debes detener lo más cerca posible de 5.000 segundos.',
+                unit: 'ms', lowerIsBetter: true,
+                min: { '1eso': 450, '4eso': 280 },
+                norm: v => clamp(Math.round(1000 - (v / 1100) * 950), 50, 1000)
+            },
+            {
+                id: 'rotation', num: '15', block: 'C', name: 'Rotación Mental 2D',
+                desc: '10 ejercicios con figuras asimétricas SVG: elige la rotación válida descartando espejos.',
+                unit: 'pts', lowerIsBetter: false,
+                min: { '1eso': 6, '4eso': 8 },
+                norm: v => clamp(Math.round((v / 10) * 1000), 50, 1000)
+            },
+            {
+                id: 'rsvp', num: '16', block: 'C', name: 'Lectura Veloz RSVP',
+                desc: 'Párrafo presentado palabra por palabra con pregunta rápida de comprensión.',
+                unit: 'PPM', lowerIsBetter: false,
+                min: { '1eso': 240, '4eso': 340 },
+                norm: v => clamp(Math.round((v / 450) * 1000), 50, 1000)
+            }
+        ];
+
+        const BLOCK_TITLES = {
+            A: 'Bloque A · Velocidad y Reflejos',
+            B: 'Bloque B · Memoria de Trabajo y Espacial',
+            C: 'Bloque C · Percepción y Lógica'
+        };
+
+        function clamp(n, min, max) {
+            return Math.max(min, Math.min(max, n));
+        }
+
+        /* ==========================================================================
+           4. ESTADO PERSISTENTE EN LOCALSTORAGE
+           ========================================================================== */
+        const STORAGE_KEY = 'cognitive_arena_eso_16_v1';
+        let appState = {
+            studentName: '',
+            course: '1eso', // '1eso' | '4eso' | 'free'
+            scores: {}      // { [testId]: { best: number, attempts: number } }
+        };
+
+        let activeBlockFilter = 'ALL';
+        let activeTestId = null;
+        let activeCleanup = null;
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (parsed && typeof parsed === 'object') {
+                        appState.studentName = typeof parsed.studentName === 'string' ? parsed.studentName : '';
+                        appState.course = ['1eso', '4eso', 'free'].includes(parsed.course) ? parsed.course : '1eso';
+                        appState.scores = (parsed.scores && typeof parsed.scores === 'object') ? parsed.scores : {};
+                    }
+                }
+            } catch (e) {
+                console.warn('Error cargando localStorage:', e);
+            }
+            document.getElementById('studentNameInput').value = appState.studentName;
+            document.getElementById('courseSelect').value = appState.course;
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                console.warn('Error guardando localStorage:', e);
+            }
+        }
+
+        /* ==========================================================================
+           5. CÁLCULO DE MÉTRICAS, BAREMOS Y FORMATEO
+           ========================================================================== */
+        function formatScore(test, val) {
+            if (val === null || val === undefined) return '—';
+            if (test.id === 'reaction' || test.id === 'audio' || test.id === 'aim' || test.id === 'clock') {
+                return `${Math.round(val)} ms`;
+            }
+            if (test.id === 'tracking') return `${Number(val).toFixed(1)}%`;
+            if (test.id === 'cps') return `${Number(val).toFixed(2)} CPS`;
+            if (test.id === 'typing' || test.id === 'rsvp') return `${Math.round(val)} PPM`;
+            if (test.id === 'simon' || test.id === 'chimp' || test.id === 'visual' || test.id === 'hue') {
+                return `Nivel ${val}`;
+            }
+            if (test.id === 'number') return `${val} dígitos`;
+            if (test.id === 'verbal' || test.id === 'stroop') return `${val} pts`;
+            if (test.id === 'rotation') return `${val}/10`;
+            return `${val} ${test.unit}`;
+        }
+
+        function formatMinTarget(test, course) {
+            if (course === 'free') return 'Sin baremo';
+            const target = test.min[course];
+            const prefix = test.lowerIsBetter ? '≤' : '≥';
+            return `${prefix} ${formatScore(test, target)}`;
+        }
+
+        function isTestPassed(test, bestVal, course) {
+            if (bestVal === null || bestVal === undefined) return false;
+            if (course === 'free') return true;
+            const target = test.min[course];
+            return test.lowerIsBetter ? bestVal <= target : bestVal >= target;
+        }
+
+        function recordAttempt(testId, rawValue) {
+            const test = TESTS.find(t => t.id === testId);
+            if (!test) return { isNewBest: false, passed: false };
+
+            const prev = appState.scores[testId];
+            const attempts = prev ? (prev.attempts || 0) + 1 : 1;
+            let best = rawValue;
+            let isNewBest = true;
+
+            if (prev && prev.best !== null && prev.best !== undefined) {
+                if (test.lowerIsBetter) {
+                    isNewBest = rawValue < prev.best;
+                    best = Math.min(prev.best, rawValue);
+                } else {
+                    isNewBest = rawValue > prev.best;
+                    best = Math.max(prev.best, rawValue);
+                }
+            }
+
+            appState.scores[testId] = { best, attempts };
+            saveState();
+            renderDashboard();
+
+            if (activeTestId === testId) {
+                document.getElementById('gmBestChip').textContent = `Tu récord: ${formatScore(test, best)}`;
+            }
+
+            return {
+                isNewBest,
+                best,
+                passed: isTestPassed(test, rawValue, appState.course),
+                bestPassed: isTestPassed(test, best, appState.course)
+            };
+        }
+
+        function computeSummary() {
+            let completedCount = 0;
+            let passedCount = 0;
+            let normSum = 0;
+
+            const blockStats = {
+                A: { sum: 0, count: 0, total: 6, label: 'Bloque A · Velocidad' },
+                B: { sum: 0, count: 0, total: 5, label: 'Bloque B · Memoria' },
+                C: { sum: 0, count: 0, total: 5, label: 'Bloque C · Percepción' }
+            };
+
+            TESTS.forEach(t => {
+                const entry = appState.scores[t.id];
+                if (entry && entry.best !== null && entry.best !== undefined) {
+                    completedCount++;
+                    const pts = t.norm(entry.best);
+                    normSum += pts;
+                    blockStats[t.block].sum += pts;
+                    blockStats[t.block].count++;
+                    if (isTestPassed(t, entry.best, appState.course)) {
+                        passedCount++;
+                    }
+                }
+            });
+
+            const globalIndex = Math.round(normSum / TESTS.length);
+
+            // Calcular bloque destacado según media normalizada del bloque
+            let topBlock = null;
+            let bestBlockAvg = -1;
+            ['A', 'B', 'C'].forEach(bKey => {
+                const b = blockStats[bKey];
+                if (b.count > 0) {
+                    const avg = Math.round(b.sum / b.total);
+                    if (avg > bestBlockAvg) {
+                        bestBlockAvg = avg;
+                        topBlock = { key: bKey, label: b.label, avg, completed: b.count, total: b.total };
+                    }
+                }
+            });
+
+            return { completedCount, passedCount, globalIndex, topBlock };
+        }
+
+        /* ==========================================================================
+           6. RENDERIZADO DEL DASHBOARD
+           ========================================================================== */
+        function renderDashboard() {
+            const { completedCount, passedCount, globalIndex, topBlock } = computeSummary();
+            const course = appState.course;
+
+            document.getElementById('sumGlobalIndex').innerHTML = `${globalIndex} <span style="font-size: 0.95rem; font-weight: 500; color: var(--text-muted);">/ 1000</span>`;
+            document.getElementById('sumPassed').textContent = course === 'free' ? `${completedCount} / 16` : `${passedCount} / 16`;
+            document.getElementById('sumPassedSub').textContent = course === 'free'
+                ? 'Modo libre sin nota de corte'
+                : `Superan el mínimo de ${course === '1eso' ? '1º ESO' : '4º ESO'}`;
+            document.getElementById('sumCompleted').textContent = `${completedCount} / 16`;
+
+            if (topBlock) {
+                document.getElementById('sumTopBlock').textContent = topBlock.label;
+                document.getElementById('sumTopBlockSub').textContent = `Media del bloque: ${topBlock.avg} pts (${topBlock.completed}/${topBlock.total} completadas)`;
+            } else {
+                document.getElementById('sumTopBlock').textContent = '—';
+                document.getElementById('sumTopBlockSub').textContent = 'Completa pruebas para analizar';
+            }
+
+            const bannerMap = {
+                '1eso': 'BAREMO ACTIVO: 1º ESO (12-13 AÑOS)',
+                '4eso': 'BAREMO ACTIVO: 4º ESO (15-16 AÑOS)',
+                'free': 'BAREMO ACTIVO: MODO LIBRE'
+            };
+            document.getElementById('activeCourseBanner').textContent = bannerMap[course];
+
+            const visibleBlocks = activeBlockFilter === 'ALL' ? ['A', 'B', 'C'] : [activeBlockFilter];
+            const root = document.getElementById('blocksRoot');
+
+            root.innerHTML = visibleBlocks.map(blockKey => {
+                const blockTests = TESTS.filter(t => t.block === blockKey);
+                const cardsHtml = blockTests.map(test => {
+                    const entry = appState.scores[test.id];
+                    const hasScore = entry && entry.best !== null && entry.best !== undefined;
+                    const passed = hasScore && isTestPassed(test, entry.best, course);
+                    const normPts = hasScore ? test.norm(entry.best) : 0;
+
+                    let badgeHtml = `<span class="badge badge-pending">Pendiente</span>`;
+                    if (hasScore) {
+                        if (course === 'free') {
+                            badgeHtml = `<span class="badge badge-apto">Completada</span>`;
+                        } else if (passed) {
+                            badgeHtml = `<span class="badge badge-apto">✓ APTO</span>`;
+                        } else {
+                            badgeHtml = `<span class="badge badge-no-apto">NO APTO</span>`;
+                        }
+                    }
+
+                    return `
+                        <article class="test-card ${passed ? 'is-apto' : ''}" data-test-id="${test.id}" tabindex="0" role="button">
+                            <div>
+                                <div class="card-top">
+                                    <div class="card-icon">${SVG_ICONS[test.id]}</div>
+                                    ${badgeHtml}
+                                </div>
+                                <div class="card-title">${test.num}. ${test.name}</div>
+                                <div class="card-desc">${test.desc}</div>
+                            </div>
+                            <div class="card-stats">
+                                <div class="stat-line">
+                                    <span>Mejor marca</span>
+                                    <strong>${hasScore ? formatScore(test, entry.best) : '—'}</strong>
+                                </div>
+                                <div class="stat-line">
+                                    <span>Mínimo (1º / 4º ESO)</span>
+                                    <strong>${formatScore(test, test.min['1eso'])} / ${formatScore(test, test.min['4eso'])}</strong>
+                                </div>
+                                <div class="stat-line">
+                                    <span>Puntos normalizados</span>
+                                    <strong>${hasScore ? `${normPts} / 1000` : '0 / 1000'}</strong>
+                                </div>
+                            </div>
+                        </article>
+                    `;
+                }).join('');
+
+                return `
+                    <section class="block-section">
+                        <div class="block-header">
+                            <span class="block-tag">BLOQUE ${blockKey}</span>
+                            <h2>${BLOCK_TITLES[blockKey]}</h2>
+                        </div>
+                        <div class="tests-grid">${cardsHtml}</div>
+                    </section>
+                `;
+            }).join('');
+
+            root.querySelectorAll('.test-card').forEach(card => {
+                const openHandler = () => {
+                    AudioSynth.click();
+                    openTestModal(card.dataset.testId);
+                };
+                card.addEventListener('click', openHandler);
+                card.addEventListener('keydown', e => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        openHandler();
+                    }
+                });
+            });
+        }
+
+        /* ==========================================================================
+           7. GESTOR DEL MODAL DE JUEGO
+           ========================================================================== */
+        const gameModalBackdrop = document.getElementById('gameModalBackdrop');
+        const gameStage = document.getElementById('gameStage');
+
+        function clearActiveTest() {
+            if (typeof activeCleanup === 'function') {
+                try { activeCleanup(); } catch (e) {}
+            }
+            activeCleanup = null;
+        }
+
+        function closeTestModal() {
+            clearActiveTest();
+            activeTestId = null;
+            gameModalBackdrop.classList.remove('open');
+        }
+
+        function openTestModal(testId) {
+            const test = TESTS.find(t => t.id === testId);
+            if (!test) return;
+
+            clearActiveTest();
+            activeTestId = testId;
+
+            const entry = appState.scores[testId];
+            document.getElementById('gmNum').textContent = test.num;
+            document.getElementById('gmTitle').textContent = test.name;
+            document.getElementById('gmTargetChip').textContent = `Mínimo: ${formatMinTarget(test, appState.course)}`;
+            document.getElementById('gmBestChip').textContent = `Tu récord: ${entry ? formatScore(test, entry.best) : '—'}`;
+
+            gameModalBackdrop.classList.add('open');
+            renderTestIntro(test);
+        }
+
+        function renderTestIntro(test) {
+            clearActiveTest();
+            gameStage.innerHTML = `
+                <div class="intro-panel">
+                    <div class="card-icon" style="width: 52px; height: 52px; margin: 0 auto 1rem;">${SVG_ICONS[test.id]}</div>
+                    <h4>${test.name}</h4>
+                    <p>${test.desc}</p>
+                    <div class="target-box">Objetivo ${appState.course === '1eso' ? '1º ESO' : (appState.course === '4eso' ? '4º ESO' : 'Libre')}: ${formatMinTarget(test, appState.course)}</div>
+                    <div>
+                        <button type="button" class="btn btn-primary btn-lg" id="btnStartTest">Comenzar prueba</button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('btnStartTest').addEventListener('click', () => {
+                AudioSynth.click();
+                TEST_RUNNERS[test.id](gameStage, test);
+            });
+        }
+
+        function renderTestResult(test, rawValue, extraDetails = []) {
+            clearActiveTest();
+            const res = recordAttempt(test.id, rawValue);
+            if (res.passed) AudioSynth.ok();
+            else AudioSynth.err();
+
+            const statusText = appState.course === 'free'
+                ? 'COMPLETADA (MODO LIBRE)'
+                : (res.passed ? 'APTO (SUPERA EL BAREMO)' : 'NO APTO (POR DEBAJO DEL MÍNIMO)');
+
+            const rowsHtml = extraDetails.map(d => `
+                <div class="result-row">
+                    <span>${d.label}</span>
+                    <strong>${d.value}</strong>
+                </div>
+            `).join('');
+
+            gameStage.innerHTML = `
+                <div class="intro-panel" style="width: 100%; max-width: 470px;">
+                    <span class="badge ${res.passed ? 'badge-apto' : 'badge-no-apto'}" style="margin-bottom: 0.75rem; display: inline-block;">${statusText}</span>
+                    <h4>Resultado: ${formatScore(test, rawValue)}</h4>
+                    <p>${res.isNewBest ? 'Has establecido tu mejor marca personal en esta prueba.' : `Tu mejor marca registrada sigue siendo ${formatScore(test, res.best)}.`}</p>
+                    <div class="result-summary">
+                        <div class="result-row">
+                            <span>Marca obtenida</span>
+                            <strong>${formatScore(test, rawValue)}</strong>
+                        </div>
+                        <div class="result-row">
+                            <span>Mínimo exigido</span>
+                            <strong>${formatMinTarget(test, appState.course)}</strong>
+                        </div>
+                        <div class="result-row">
+                            <span>Puntuación normalizada</span>
+                            <strong>${test.norm(rawValue)} / 1000 pts</strong>
+                        </div>
+                        ${rowsHtml}
+                    </div>
+                    <div style="display: flex; gap: 0.65rem; justify-content: center; flex-wrap: wrap;">
+                        <button type="button" class="btn btn-secondary btn-lg" id="btnRetryTest">Repetir prueba</button>
+                        <button type="button" class="btn btn-primary btn-lg" id="btnFinishTest">Volver al panel</button>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('btnRetryTest').addEventListener('click', () => {
+                AudioSynth.click();
+                TEST_RUNNERS[test.id](gameStage, test);
+            });
+            document.getElementById('btnFinishTest').addEventListener('click', () => {
+                AudioSynth.click();
+                closeTestModal();
+            });
+        }
+
+        /* ==========================================================================
+           8. IMPLEMENTACIÓN DE LAS 16 PRUEBAS (TEST_RUNNERS)
+           ========================================================================== */
+        const TEST_RUNNERS = {
+
+            /* ----------------------------------------------------------------------
+               01. REACCIÓN VISUAL (3 intentos, espera 2-5s, gris oscuro -> verde)
+               ---------------------------------------------------------------------- */
+            reaction(stage, test) {
+                const TOTAL_ROUNDS = 3;
+                let round = 0;
+                let times = [];
+                let state = 'waiting'; // waiting | ready | result | early
+                let timerId = null;
+                let goTimestamp = 0;
+
+                stage.innerHTML = `<div class="reaction-surface surface-wait" id="rxPad"></div>`;
+                const pad = document.getElementById('rxPad');
+
+                function startRound() {
+                    state = 'waiting';
+                    pad.className = 'reaction-surface surface-wait';
+                    pad.innerHTML = `
+                        <div class="surface-big">Espera al verde...</div>
+                        <div class="surface-sub">Intento ${round + 1} de ${TOTAL_ROUNDS} · No pulses antes de tiempo</div>
+                    `;
+                    const delay = 2000 + Math.random() * 3000;
+                    timerId = setTimeout(() => {
+                        state = 'ready';
+                        goTimestamp = performance.now();
+                        pad.className = 'reaction-surface surface-go';
+                        pad.innerHTML = `
+                            <div class="surface-big">¡PULSA AHORA!</div>
+                            <div class="surface-sub">Intento ${round + 1} de ${TOTAL_ROUNDS}</div>
+                        `;
+                    }, delay);
+                }
+
+                function handleTrigger(e) {
+                    if (!e.isTrusted) return;
+                    e.preventDefault();
+
+                    if (state === 'waiting') {
+                        clearTimeout(timerId);
+                        state = 'early';
+                        AudioSynth.err();
+                        pad.className = 'reaction-surface surface-warn';
+                        pad.innerHTML = `
+                            <div class="surface-big">¡Clic anticipado!</div>
+                            <div class="surface-sub">Penalización: pulsa para repetir el intento ${round + 1}</div>
+                        `;
+                    } else if (state === 'early') {
+                        startRound();
+                    } else if (state === 'ready') {
+                        const dt = Math.max(50, performance.now() - goTimestamp);
+                        times.push(dt);
+                        round++;
+                        AudioSynth.click();
+
+                        if (round >= TOTAL_ROUNDS) {
+                            const avg = times.reduce((a, b) => a + b, 0) / times.length;
+                            renderTestResult(test, Math.round(avg), [
+                                { label: 'Registros (ms)', value: times.map(t => `${Math.round(t)}ms`).join(' · ') }
+                            ]);
+                        } else {
+                            state = 'result';
+                            pad.className = 'reaction-surface surface-warn';
+                            pad.innerHTML = `
+                                <div class="surface-big">${Math.round(dt)} ms</div>
+                                <div class="surface-sub">Pulsa para continuar (${round}/${TOTAL_ROUNDS})</div>
+                            `;
+                        }
+                    } else if (state === 'result') {
+                        startRound();
+                    }
+                }
+
+                pad.addEventListener('pointerdown', handleTrigger);
+                activeCleanup = () => clearTimeout(timerId);
+                startRound();
+            },
+
+            /* ----------------------------------------------------------------------
+               02. REACCIÓN AUDITIVA (3 intentos, espera 2-5s, tono puro 440Hz)
+               ---------------------------------------------------------------------- */
+            audio(stage, test) {
+                const TOTAL_ROUNDS = 3;
+                let round = 0;
+                let times = [];
+                let state = 'waiting';
+                let timerId = null;
+                let goTimestamp = 0;
+
+                stage.innerHTML = `<div class="reaction-surface surface-audio" id="auPad"></div>`;
+                const pad = document.getElementById('auPad');
+
+                function startRound() {
+                    state = 'waiting';
+                    pad.className = 'reaction-surface surface-audio';
+                    pad.innerHTML = `
+                        <div class="surface-big">Escucha con atención...</div>
+                        <div class="surface-sub">Intento ${round + 1} de ${TOTAL_ROUNDS} · Pulsa al oír el tono de 440Hz</div>
+                    `;
+                    const delay = 2000 + Math.random() * 3000;
+                    timerId = setTimeout(() => {
+                        state = 'ready';
+                        AudioSynth.pure440();
+                        goTimestamp = performance.now();
+                        pad.innerHTML = `
+                            <div class="surface-big">))) 440 Hz (((</div>
+                            <div class="surface-sub">¡Pulsa ahora!</div>
+                        `;
+                    }, delay);
+                }
+
+                function handleTrigger(e) {
+                    if (!e.isTrusted) return;
+                    e.preventDefault();
+
+                    if (state === 'waiting') {
+                        clearTimeout(timerId);
+                        state = 'early';
+                        AudioSynth.err();
+                        pad.className = 'reaction-surface surface-warn';
+                        pad.innerHTML = `
+                            <div class="surface-big">¡Demasiado pronto!</div>
+                            <div class="surface-sub">Aún no ha sonado el pitido. Pulsa para repetir.</div>
+                        `;
+                    } else if (state === 'early') {
+                        startRound();
+                    } else if (state === 'ready') {
+                        const dt = Math.max(50, performance.now() - goTimestamp);
+                        times.push(dt);
+                        round++;
+
+                        if (round >= TOTAL_ROUNDS) {
+                            const avg = times.reduce((a, b) => a + b, 0) / times.length;
+                            renderTestResult(test, Math.round(avg), [
+                                { label: 'Registros (ms)', value: times.map(t => `${Math.round(t)}ms`).join(' · ') }
+                            ]);
+                        } else {
+                            state = 'result';
+                            pad.className = 'reaction-surface surface-warn';
+                            pad.innerHTML = `
+                                <div class="surface-big">${Math.round(dt)} ms</div>
+                                <div class="surface-sub">Pulsa para el siguiente tono (${round}/${TOTAL_ROUNDS})</div>
+                            `;
+                        }
+                    } else if (state === 'result') {
+                        startRound();
+                    }
+                }
+
+                pad.addEventListener('pointerdown', handleTrigger);
+                activeCleanup = () => clearTimeout(timerId);
+                startRound();
+            },
+
+            /* ----------------------------------------------------------------------
+               03. PUNTERÍA DINÁMICA (25 objetivos circulares SVG)
+               ---------------------------------------------------------------------- */
+            aim(stage, test) {
+                const TOTAL_TARGETS = 25;
+                let hitCount = 0;
+                let misses = 0;
+                let lastSpawnTime = 0;
+                let reactionTimes = [];
+
+                stage.innerHTML = `
+                    <div class="stage-hud">
+                        <span class="hud-pill" id="aimCount">Objetivos: 0 / ${TOTAL_TARGETS}</span>
+                        <span class="hud-pill" id="aimAvg">Media: — ms</span>
+                    </div>
+                    <div id="aimArena" style="position: relative; width: 100%; height: 395px; margin-top: 1.5rem; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md); overflow: hidden; cursor: crosshair;"></div>
+                `;
+
+                const arena = document.getElementById('aimArena');
+
+                function spawnTarget() {
+                    arena.innerHTML = '';
+                    const progress = hitCount / TOTAL_TARGETS;
+                    const size = Math.round(58 - progress * 22); // 58px -> 36px
+                    const aw = arena.clientWidth || 760;
+                    const ah = arena.clientHeight || 395;
+                    const pad = 16;
+
+                    const left = pad + Math.random() * Math.max(30, aw - size - pad * 2);
+                    const top = pad + Math.random() * Math.max(30, ah - size - pad * 2);
+
+                    const btn = document.createElement('div');
+                    btn.style.position = 'absolute';
+                    btn.style.left = `${Math.round(left)}px`;
+                    btn.style.top = `${Math.round(top)}px`;
+                    btn.style.width = `${size}px`;
+                    btn.style.height = `${size}px`;
+                    btn.style.cursor = 'pointer';
+                    btn.innerHTML = `
+                        <svg width="${size}" height="${size}" viewBox="0 0 60 60">
+                            <circle cx="30" cy="30" r="28" fill="#111111"></circle>
+                            <circle cx="30" cy="30" r="18" fill="none" stroke="#ffffff" stroke-width="2.5"></circle>
+                            <circle cx="30" cy="30" r="8" fill="none" stroke="#ffffff" stroke-width="2"></circle>
+                            <circle cx="30" cy="30" r="2.5" fill="#ffffff"></circle>
+                        </svg>
+                    `;
+
+                    btn.addEventListener('pointerdown', e => {
+                        if (!e.isTrusted) return;
+                        e.stopPropagation();
+                        const dt = performance.now() - lastSpawnTime;
+                        reactionTimes.push(dt);
+                        hitCount++;
+                        AudioSynth.click();
+
+                        const avg = reactionTimes.reduce((a, b) => a + b, 0) / reactionTimes.length;
+                        document.getElementById('aimCount').textContent = `Objetivos: ${hitCount} / ${TOTAL_TARGETS}`;
+                        document.getElementById('aimAvg').textContent = `Media: ${Math.round(avg)} ms`;
+
+                        if (hitCount >= TOTAL_TARGETS) {
+                            renderTestResult(test, Math.round(avg), [
+                                { label: 'Objetivos eliminados', value: `${TOTAL_TARGETS} / ${TOTAL_TARGETS}` },
+                                { label: 'Clics fallados', value: `${misses}` }
+                            ]);
+                        } else {
+                            spawnTarget();
+                        }
+                    });
+
+                    arena.appendChild(btn);
+                    lastSpawnTime = performance.now();
+                }
+
+                arena.addEventListener('pointerdown', e => {
+                    if (!e.isTrusted) return;
+                    misses++;
+                    AudioSynth.err();
+                });
+
+                spawnTarget();
+            },
+
+            /* ----------------------------------------------------------------------
+               04. RASTREO DE OBJETIVO (12 segundos)
+               ---------------------------------------------------------------------- */
+            tracking(stage, test) {
+                const DURATION_SEC = 12;
+                stage.innerHTML = `
+                    <div class="stage-hud">
+                        <span class="hud-pill" id="trkTime">Tiempo: 12.0s</span>
+                        <span class="hud-pill" id="trkPct">Dentro: 100%</span>
+                    </div>
+                    <canvas class="arena-canvas" id="trkCanvas"></canvas>
+                `;
+
+                const canvas = document.getElementById('trkCanvas');
+                const ctx = canvas.getContext('2d');
+                let rafId = null;
+                let startTime = performance.now();
+                let lastTime = startTime;
+                let insideTime = 0;
+                let totalElapsed = 0;
+                let pointerX = -999;
+                let pointerY = -999;
+                const radius = 34;
+
+                function resize() {
+                    const rect = canvas.getBoundingClientRect();
+                    canvas.width = rect.width || 760;
+                    canvas.height = rect.height || 400;
+                }
+                resize();
+
+                function updatePointer(e) {
+                    const rect = canvas.getBoundingClientRect();
+                    pointerX = (e.clientX - rect.left) * (canvas.width / rect.width);
+                    pointerY = (e.clientY - rect.top) * (canvas.height / rect.height);
+                }
+
+                canvas.addEventListener('pointermove', updatePointer);
+                canvas.addEventListener('pointerdown', updatePointer);
+                window.addEventListener('resize', resize);
+
+                const p1 = Math.random() * 10, p2 = Math.random() * 10, p3 = Math.random() * 10;
+
+                function loop(now) {
+                    const dt = (now - lastTime) / 1000;
+                    lastTime = now;
+                    totalElapsed = (now - startTime) / 1000;
+
+                    if (totalElapsed >= DURATION_SEC) {
+                        const pct = Number(((insideTime / DURATION_SEC) * 100).toFixed(1));
+                        renderTestResult(test, pct, [
+                            { label: 'Tiempo dentro del círculo', value: `${insideTime.toFixed(2)}s de ${DURATION_SEC}s` }
+                        ]);
+                        return;
+                    }
+
+                    const t = totalElapsed;
+                    const cx = canvas.width * 0.5 +
+                        Math.sin(t * 1.48 + p1) * (canvas.width * 0.27) +
+                        Math.cos(t * 2.9 + p2) * (canvas.width * 0.11);
+                    const cy = canvas.height * 0.5 +
+                        Math.cos(t * 1.68 + p2) * (canvas.height * 0.24) +
+                        Math.sin(t * 3.15 + p3) * (canvas.height * 0.10);
+
+                    const isInside = Math.hypot(pointerX - cx, pointerY - cy) <= radius;
+                    if (isInside) insideTime += dt;
+
+                    const remaining = Math.max(0, DURATION_SEC - totalElapsed);
+                    const currentPct = totalElapsed > 0.05 ? Math.round((insideTime / totalElapsed) * 100) : 100;
+                    document.getElementById('trkTime').textContent = `Tiempo: ${remaining.toFixed(1)}s`;
+                    document.getElementById('trkPct').textContent = `Dentro: ${currentPct}%`;
+
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+                    if (isInside) {
+                        ctx.fillStyle = '#111111';
+                        ctx.fill();
+                    } else {
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fill();
+                        ctx.lineWidth = 2.5;
+                        ctx.strokeStyle = '#111111';
+                        ctx.stroke();
+                    }
+
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+                    ctx.fillStyle = isInside ? '#ffffff' : '#111111';
+                    ctx.fill();
+
+                    rafId = requestAnimationFrame(loop);
+                }
+
+                activeCleanup = () => {
+                    cancelAnimationFrame(rafId);
+                    window.removeEventListener('resize', resize);
+                };
+                rafId = requestAnimationFrame(loop);
+            },
+
+            /* ----------------------------------------------------------------------
+               05. VELOCIDAD CPS BURST (5 segundos)
+               ---------------------------------------------------------------------- */
+            cps(stage, test) {
+                const DURATION = 5.0;
+                let clicks = 0;
+                let started = false;
+                let startTime = 0;
+                let rafId = null;
+
+                stage.innerHTML = `
+                    <div class="stage-hud">
+                        <span class="hud-pill" id="cpsTimer">Tiempo: 5.00s</span>
+                        <span class="hud-pill" id="cpsLive">Ritmo: 0.00 CPS</span>
+                    </div>
+                    <button type="button" class="cps-circle" id="cpsBtn">
+                        <span id="cpsCount" style="font-family: var(--font-mono); font-size: 2.3rem;">0</span>
+                        <span style="font-size: 0.78rem; font-weight: 600; margin-top: 0.25rem;">PULSA PARA INICIAR</span>
+                    </button>
+                    <div class="progress-track">
+                        <div class="progress-fill" id="cpsBar"></div>
+                    </div>
+                `;
+
+                const btn = document.getElementById('cpsBtn');
+                const bar = document.getElementById('cpsBar');
+
+                function tick(now) {
+                    const elapsed = (now - startTime) / 1000;
+                    if (elapsed >= DURATION) {
+                        const finalCps = Number((clicks / DURATION).toFixed(2));
+                        renderTestResult(test, finalCps, [
+                            { label: 'Clics totales en 5s', value: `${clicks} clics` }
+                        ]);
+                        return;
+                    }
+                    const rem = DURATION - elapsed;
+                    document.getElementById('cpsTimer').textContent = `Tiempo: ${rem.toFixed(2)}s`;
+                    document.getElementById('cpsLive').textContent = `Ritmo: ${(clicks / Math.max(0.1, elapsed)).toFixed(2)} CPS`;
+                    bar.style.width = `${(elapsed / DURATION) * 100}%`;
+                    rafId = requestAnimationFrame(tick);
+                }
+
+                btn.addEventListener('pointerdown', e => {
+                    if (!e.isTrusted) return;
+                    e.preventDefault();
+                    if (!started) {
+                        started = true;
+                        startTime = performance.now();
+                        btn.querySelector('span:last-child').textContent = '¡SIGUE PULSANDO!';
+                        rafId = requestAnimationFrame(tick);
+                    }
+                    clicks++;
+                    document.getElementById('cpsCount').textContent = clicks;
+                    AudioSynth.tone(420 + Math.min(400, clicks * 8), 0.03, 'triangle', 0.1);
+                });
+
+                activeCleanup = () => cancelAnimationFrame(rafId);
+            },
+
+            /* ----------------------------------------------------------------------
+               06. MECANOGRAFÍA (EL PRINCIPITO) - PPM con precisión > 85%
+               ---------------------------------------------------------------------- */
+            typing(stage, test) {
+                const PASSAGES = [
+                    "Si quieres un amigo, domestícame. El primer día te sentarás un poco lejos de mí en la hierba, y al día siguiente te sentarás un poco más cerca a la misma hora, sin decir nada porque el lenguaje es fuente de malentendidos.",
+                    "Para domesticarme es necesario tener mucha paciencia. Te sentarás al principio un poco lejos de mí en la hierba, y cada día podrás sentarte un poco más cerca a la misma hora para que mi corazón sepa cuándo esperarte."
+                ];
+
+                const targetText = PASSAGES[Math.floor(Math.random() * PASSAGES.length)].normalize('NFC');
+                const chars = Array.from(targetText);
+                let typedChars = [];
+                let totalValidInputs = 0;
+                let errorValidInputs = 0;
+                let isComposing = false;
+                let started = false;
+                let startTime = 0;
+                let timerId = null;
+
+                // Agrupar índices por palabras y espacios para evitar cortes a mitad de palabra
+                const tokens = [];
+                let currentWord = [];
+                chars.forEach((ch, idx) => {
+                    if (ch === ' ') {
+                        if (currentWord.length > 0) {
+                            tokens.push({ type: 'word', indices: currentWord });
+                            currentWord = [];
+                        }
+                        tokens.push({ type: 'space', index: idx });
+                    } else {
+                        currentWord.push(idx);
+                    }
+                });
+                if (currentWord.length > 0) {
+                    tokens.push({ type: 'word', indices: currentWord });
+                }
+
+                stage.innerHTML = `
+                    <div class="stage-hud">
+                        <span class="hud-pill" id="typWpm">Velocidad: 0 PPM</span>
+                        <span class="hud-pill" id="typAcc">Precisión: 100%</span>
+                        <span class="hud-pill" id="typProg">Progreso: 0%</span>
+                    </div>
+                    <div class="typing-wrapper">
+                        <div class="typing-box active" id="typingBox" role="textbox" aria-label="Párrafo a teclear"></div>
+                        <textarea id="typingHiddenInput" class="typing-hidden-input" rows="1" cols="1" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+                        <div class="progress-track" style="max-width: 100%; margin-top: 1rem;">
+                            <div class="progress-fill" id="typBar"></div>
+                        </div>
+                        <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.75rem;">
+                            Haz clic en el párrafo y escribe con normalidad (admite tildes, ñ y Retroceso · Precisión mínima exigida: &gt;85%).
+                        </p>
+                    </div>
+                `;
+
+                const box = document.getElementById('typingBox');
+                const hiddenInput = document.getElementById('typingHiddenInput');
+                const bar = document.getElementById('typBar');
+
+                function escapeHtmlChar(c) {
+                    if (c === '<') return '&lt;';
+                    if (c === '>') return '&gt;';
+                    if (c === '&') return '&amp;';
+                    return c;
+                }
+
+                function renderCharSpan(idx, isSpace) {
+                    const ch = chars[idx];
+                    const displayChar = isSpace ? ' ' : escapeHtmlChar(ch);
+                    const spaceCls = isSpace ? ' space' : '';
+
+                    if (idx < typedChars.length) {
+                        const ok = typedChars[idx] === ch;
+                        return `<span class="t-char${spaceCls} ${ok ? 'correct' : 'incorrect'}">${displayChar}</span>`;
+                    } else if (idx === typedChars.length) {
+                        return `<span class="t-char${spaceCls} current">${displayChar}</span>`;
+                    }
+                    return `<span class="t-char${spaceCls}">${displayChar}</span>`;
+                }
+
+                function renderChars() {
+                    box.innerHTML = tokens.map(tok => {
+                        if (tok.type === 'space') {
+                            return renderCharSpan(tok.index, true);
+                        }
+                        const inner = tok.indices.map(i => renderCharSpan(i, false)).join('');
+                        return `<span class="typing-word">${inner}</span>`;
+                    }).join('');
+
+                    const pct = Math.round((typedChars.length / chars.length) * 100);
+                    document.getElementById('typProg').textContent = `Progreso: ${pct}%`;
+                    bar.style.width = `${pct}%`;
+                }
+
+                function computeLiveStats() {
+                    const elapsedMin = started ? Math.max(0.02, (performance.now() - startTime) / 60000) : 0;
+                    let correctNow = 0;
+                    for (let i = 0; i < typedChars.length; i++) {
+                        if (typedChars[i] === chars[i]) correctNow++;
+                    }
+                    const ppm = elapsedMin > 0 ? Math.round((correctNow / 5) / elapsedMin) : 0;
+                    const acc = totalValidInputs > 0
+                        ? Math.max(0, Math.round(((totalValidInputs - errorValidInputs) / totalValidInputs) * 100))
+                        : 100;
+                    return { ppm, acc, correctNow, elapsedSec: started ? (performance.now() - startTime) / 1000 : 0 };
+                }
+
+                function updateHud() {
+                    const { ppm, acc } = computeLiveStats();
+                    document.getElementById('typWpm').textContent = `Velocidad: ${ppm} PPM`;
+                    document.getElementById('typAcc').textContent = `Precisión: ${acc}%`;
+                }
+
+                function finishTyping() {
+                    clearInterval(timerId);
+                    const { ppm, acc, elapsedSec } = computeLiveStats();
+                    const validAccuracy = acc > 85;
+                    const finalScore = validAccuracy ? ppm : 0;
+
+                    renderTestResult(test, finalScore, [
+                        { label: 'Velocidad bruta', value: `${ppm} PPM` },
+                        { label: 'Precisión de tecleo', value: `${acc}% ${validAccuracy ? '(Válida >85%)' : '(Insuficiente ≤85%)'}` },
+                        { label: 'Tiempo empleado', value: `${elapsedSec.toFixed(1)} s` }
+                    ]);
+                }
+
+                function syncFromTextarea() {
+                    if (isComposing) return;
+
+                    // Normalizar a NFC y eliminar saltos de línea accidentales
+                    const cleanVal = hiddenInput.value.replace(/[\r\n]+/g, ' ').normalize('NFC');
+                    const nextArr = Array.from(cleanVal).slice(0, chars.length);
+
+                    // Si el usuario añade un carácter completo nuevo (no tecla muerta ni retroceso)
+                    if (nextArr.length > typedChars.length) {
+                        if (!started) {
+                            started = true;
+                            startTime = performance.now();
+                            timerId = setInterval(updateHud, 250);
+                        }
+
+                        for (let i = typedChars.length; i < nextArr.length; i++) {
+                            totalValidInputs++;
+                            if (nextArr[i] !== chars[i]) {
+                                errorValidInputs++;
+                                AudioSynth.err();
+                            } else {
+                                AudioSynth.keyTick();
+                            }
+                        }
+                    } else if (nextArr.length < typedChars.length) {
+                        // Retroceso (Backspace)
+                        AudioSynth.keyTick();
+                    }
+
+                    typedChars = nextArr;
+                    if (hiddenInput.value !== nextArr.join('')) {
+                        hiddenInput.value = nextArr.join('');
+                    }
+
+                    renderChars();
+                    updateHud();
+
+                    if (typedChars.length >= chars.length) {
+                        finishTyping();
+                    }
+                }
+
+                function focusTypingInput() {
+                    if (document.activeElement !== hiddenInput) {
+                        hiddenInput.focus({ preventScroll: true });
+                    }
+                }
+
+                function onGlobalKeyDown(e) {
+                    if (!e.isTrusted) return;
+                    if (e.ctrlKey || e.metaKey || e.altKey) return;
+                    if (document.activeElement !== hiddenInput) {
+                        focusTypingInput();
+                    }
+                }
+
+                hiddenInput.addEventListener('compositionstart', () => {
+                    isComposing = true;
+                });
+
+                hiddenInput.addEventListener('compositionend', () => {
+                    isComposing = false;
+                    syncFromTextarea();
+                });
+
+                hiddenInput.addEventListener('input', () => {
+                    if (!isComposing) {
+                        syncFromTextarea();
+                    }
+                });
+
+                box.addEventListener('click', focusTypingInput);
+                document.addEventListener('keydown', onGlobalKeyDown);
+
+                activeCleanup = () => {
+                    clearInterval(timerId);
+                    document.removeEventListener('keydown', onGlobalKeyDown);
+                };
+
+                renderChars();
+                setTimeout(focusTypingInput, 30);
+            },
+
+            /* ----------------------------------------------------------------------
+               07. MEMORIA SECUENCIAL (Simon Grid 3x3)
+               ---------------------------------------------------------------------- */
+            simon(stage, test) {
+                let sequence = [];
+                let playerIdx = 0;
+                let acceptingInput = false;
+                let timers = [];
+                const notes = [261.6, 293.7, 329.6, 349.2, 392.0, 440.0, 493.9, 523.3, 587.3];
+
+                stage.innerHTML = `
+                    <div class="stage-hud">
+                        <span class="hud-pill" id="simonLvl">Nivel: 1</span>
+                        <span class="hud-pill" id="simonState">Observa la secuencia</span>
+                    </div>
+                    <div class="grid-matrix" id="simonGrid" style="grid-template-columns: repeat(3, 1fr);"></div>
+                `;
+
+                const grid = document.getElementById('simonGrid');
+                const cells = [];
+                for (let i = 0; i < 9; i++) {
+                    const c = document.createElement('div');
+                    c.className = 'grid-cell';
+                    c.dataset.idx = i;
+                    grid.appendChild(c);
+                    cells.push(c);
+                }
+
+                function flashCell(idx, duration = 350) {
+                    const cell = cells[idx];
+                    cell.classList.add('lit');
+                    AudioSynth.tone(notes[idx], duration / 1000, 'sine', 0.18);
+                    const t = setTimeout(() => cell.classList.remove('lit'), duration);
+                    timers.push(t);
+                }
+
+                function nextLevel() {
+                    acceptingInput = false;
+                    playerIdx = 0;
+                    sequence.push(Math.floor(Math.random() * 9));
+                    document.getElementById('simonLvl').textContent = `Nivel: ${sequence.length}`;
+                    document.getElementById('simonState').textContent = 'Observa la secuencia...';
+
+                    sequence.forEach((cellIdx, step) => {
+                        const t = setTimeout(() => {
+                            flashCell(cellIdx, 350);
+                            if (step === sequence.length - 1) {
+                                const t2 = setTimeout(() => {
+                                    acceptingInput = true;
+                                    document.getElementById('simonState').textContent = 'Tu turno: repite el patrón';
+                                }, 410);
+                                timers.push(t2);
+                            }
+                        }, 520 + step * 500);
+                        timers.push(t);
+                    });
+                }
+
+                grid.addEventListener('pointerdown', e => {
+                    if (!e.isTrusted || !acceptingInput) return;
+                    const cell = e.target.closest('.grid-cell');
+                    if (!cell) return;
+                    const idx = Number(cell.dataset.idx);
+
+                    if (idx === sequence[playerIdx]) {
+                        flashCell(idx, 200);
+                        playerIdx++;
+                        if (playerIdx >= sequence.length) {
+                            acceptingInput = false;
+                            document.getElementById('simonState').textContent = '¡Correcto!';
+                            const t = setTimeout(nextLevel, 620);
+                            timers.push(t);
+                        }
+                    } else {
+                        acceptingInput = false;
+                        cell.classList.add('wrong');
+                        const reached = Math.max(1, sequence.length - 1);
+                        const t = setTimeout(() => {
+                            renderTestResult(test, reached, [
+                                { label: 'Longitud máxima recordada', value: `${reached} pasos` }
+                            ]);
+                        }, 520);
+                        timers.push(t);
+                    }
+                });
+
+                activeCleanup = () => timers.forEach(t => clearTimeout(t));
+                nextLevel();
+            },
+
+            /* ----------------------------------------------------------------------
+               08. MEMORIA ESPACIAL CHIMP (Números 1..N, se ocultan al tocar el 1)
+               ---------------------------------------------------------------------- */
+            chimp(stage, test) {
+                let count = 4;
+                let lives = 3;
+                let nextExpected = 1;
+                let maxCompleted = 3;
+                let nodes = [];
+
+                stage.innerHTML = `
+                    <div class="stage-hud">
+                        <span class="hud-pill" id="chimpLvl">Nivel (Números): 4</span>
+                        <span class="hud-pill" id="chimpLives">Vidas: ♥♥♥</span>
+                    </div>
+                    <div class="chimp-area" id="chimpBoard"></div>
+                `;
+
+                const board = document.getElementById('chimpBoard');
+
+                function buildRound() {
+                    board.innerHTML = '';
+                    nextExpected = 1;
+                    nodes = [];
+                    document.getElementById('chimpLvl').textContent = `Nivel (Números): ${count}`;
+                    document.getElementById('chimpLives').textContent = `Vidas: ${'♥'.repeat(lives)}${'♡'.repeat(3 - lives)}`;
+
+                    const cols = 8;
+                    const rows = 5;
+                    const slots = [];
+                    for (let r = 0; r < rows; r++) {
+                        for (let c = 0; c < cols; c++) {
+                            slots.push({ r, c });
+                        }
+                    }
+                    for (let i = slots.length - 1; i > 0; i--) {
+                        const j = Math.floor(Math.random() * (i + 1));
+                        [slots[i], slots[j]] = [slots[j], slots[i]];
+                    }
+
+                    const bw = board.clientWidth || 680;
+                    const bh = board.clientHeight || 385;
+                    const cellW = (bw - 24) / cols;
+                    const cellH = (bh - 24) / rows;
+
+                    for (let n = 1; n <= count; n++) {
+                        const slot = slots[n - 1];
+                        const tile = document.createElement('div');
+                        tile.className = 'chimp-tile';
+                        tile.textContent = n;
+                        tile.dataset.num = n;
+                        tile.style.left = `${Math.round(12 + slot.c * cellW + (cellW - 48) / 2)}px`;
+                        tile.style.top = `${Math.round(12 + slot.r * cellH + (cellH - 48) / 2)}px`;
+                        board.appendChild(tile);
+                        nodes.push(tile);
+                    }
+                }
+
+                board.addEventListener('pointerdown', e => {
+                    if (!e.isTrusted) return;
+                    const tile = e.target.closest('.chimp-tile');
+                    if (!tile || tile.style.visibility === 'hidden') return;
+                    const num = Number(tile.dataset.num);
+
+                    if (num === nextExpected) {
+                        AudioSynth.click();
+                        tile.style.visibility = 'hidden';
+                        if (num === 1) {
+                            nodes.forEach(el => {
+                                if (Number(el.dataset.num) > 1) el.classList.add('masked');
+                            });
+                        }
+
+                        nextExpected++;
+                        if (nextExpected > count) {
+                            maxCompleted = count;
+                            count++;
+                            AudioSynth.ok();
+                            setTimeout(buildRound, 320);
+                        }
+                    } else {
+                        lives--;
+                        AudioSynth.err();
+                        if (lives <= 0) {
+                            renderTestResult(test, maxCompleted, [
+                                { label: 'Máxima secuencia completada', value: `${maxCompleted} números` }
+                            ]);
+                        } else {
+                            buildRound();
+                        }
+                    }
+                });
+
+                buildRound();
+            },
+
+            /* ----------------------------------------------------------------------
+               09. MEMORIA DE PATRONES (Matriz creciente 3x3, 4x4, 5x5..., 1.4s)
+               ---------------------------------------------------------------------- */
+            visual(stage, test) {
+                let level = 1;
+                let lives = 3;
+                let targetSet = new Set();
+                let foundSet = new Set();
+                let locked = true;
+                let timerId = null;
+
+                stage.innerHTML = `
+                    <div class="stage-hud">
+                        <span class="hud-pill" id="visLvl">Nivel: 1</span>
+                        <span class="hud-pill" id="visLives">Vidas: ♥♥♥</span>
+                    </div>
+                    <div class="grid-matrix" id="visGrid"></div>
+                `;
+
+                const grid = document.getElementById('visGrid');
+
+                function startLevel() {
+                    locked = true;
+                    foundSet.clear();
+                    targetSet.clear();
+
+                    const gridSize = level <= 2 ? 3 : (level <= 5 ? 4 : (level <= 8 ? 5 : 6));
+                    const tilesToLit = level + 2;
+                    const totalCells = gridSize * gridSize;
+
+                    document.getElementById('visLvl').textContent = `Nivel: ${level} (${gridSize}x${gridSize})`;
+                    document.getElementById('visLives').textContent = `Vidas: ${'♥'.repeat(lives)}${'♡'.repeat(3 - lives)}`;
+
+                    while (targetSet.size < Math.min(tilesToLit, totalCells - 1)) {
+                        targetSet.add(Math.floor(Math.random() * totalCells));
+                    }
+
+                    grid.style.gridTemplateColumns = `repeat(${gridSize}, 1fr)`;
+                    grid.innerHTML = '';
+                    const cellEls = [];
+
+                    for (let i = 0; i < totalCells; i++) {
+                        const cell = document.createElement('div');
+                        cell.className = 'grid-cell' + (targetSet.has(i) ? ' lit' : '');
+                        cell.dataset.idx = i;
+                        grid.appendChild(cell);
+                        cellEls.push(cell);
+                    }
+
+                    timerId = setTimeout(() => {
+                        cellEls.forEach(c => c.classList.remove('lit'));
+                        locked = false;
+                    }, 1400);
+                }
+
+                grid.addEventListener('pointerdown', e => {
+                    if (!e.isTrusted || locked) return;
+                    const cell = e.target.closest('.grid-cell');
+                    if (!cell) return;
+                    const idx = Number(cell.dataset.idx);
+                    if (foundSet.has(idx) || cell.classList.contains('wrong')) return;
+
+                    if (targetSet.has(idx)) {
+                        foundSet.add(idx);
+                        cell.classList.add('lit');
+                        AudioSynth.click();
+                        if (foundSet.size === targetSet.size) {
+                            locked = true;
+                            level++;
+                            AudioSynth.ok();
+                            timerId = setTimeout(startLevel, 520);
+                        }
+                    } else {
+                        cell.classList.add('wrong');
+                        lives--;
+                        AudioSynth.err();
+                        if (lives <= 0) {
+                            locked = true;
+                            const reached = Math.max(1, level - 1);
+                            timerId = setTimeout(() => {
+                                renderTestResult(test, reached, [
+                                    { label: 'Nivel alcanzado', value: `Nivel ${reached}` }
+                                ]);
+                            }, 450);
+                        }
+                    }
+                });
+
+                activeCleanup = () => clearTimeout(timerId);
+                startLevel();
+            },
+
+            /* ----------------------------------------------------------------------
+               10. MEMORIA NUMÉRICA (+1 dígito por nivel, barra de tiempo)
+               ---------------------------------------------------------------------- */
+            number(stage, test) {
+                let digitsCount = 4;
+                let currentNumber = '';
+                let timerId = null;
+
+                function genNumber(len) {
+                    let s = '';
+                    for (let i = 0; i < len; i++) {
+                        s += i === 0 ? (1 + Math.floor(Math.random() * 9)) : Math.floor(Math.random() * 10);
+                    }
+                    return s;
+                }
+
+                function showPhase() {
+                    currentNumber = genNumber(digitsCount);
+                    const showMs = 1300 + digitsCount * 380;
+
+                    stage.innerHTML = `
+                        <div class="stage-hud">
+                            <span class="hud-pill">Longitud: ${digitsCount} dígitos</span>
+                            <span class="hud-pill">Memoriza la secuencia</span>
+                        </div>
+                        <div class="big-digits">${currentNumber}</div>
+                        <div class="progress-track" style="max-width: 260px;">
+                            <div class="progress-fill" id="numBar" style="width: 100%; transition: width ${showMs}ms linear;"></div>
+                        </div>
+                    `;
+
+                    requestAnimationFrame(() => {
+                        const bar = document.getElementById('numBar');
+                        if (bar) bar.style.width = '0%';
+                    });
+
+                    timerId = setTimeout(inputPhase, showMs);
+                }
+
+                function inputPhase() {
+                    stage.innerHTML = `
+                        <div class="stage-hud">
+                            <span class="hud-pill">Longitud: ${digitsCount} dígitos</span>
+                            <span class="hud-pill">Escribe el número</span>
+                        </div>
+                        <form id="numForm" style="text-align: center; width: 100%;">
+                            <p style="color: var(--text-secondary); margin-bottom: 0.85rem;">¿Cuál era el número?</p>
+                            <input type="text" id="numInput" class="digit-input" inputmode="numeric" pattern="[0-9]*" autocomplete="off" required>
+                            <div>
+                                <button type="submit" class="btn btn-primary btn-lg">Comprobar</button>
+                            </div>
+                        </form>
+                    `;
+
+                    const input = document.getElementById('numInput');
+                    input.focus();
+
+                    document.getElementById('numForm').addEventListener('submit', e => {
+                        e.preventDefault();
+                        const val = input.value.trim();
+                        if (val === currentNumber) {
+                            AudioSynth.ok();
+                            digitsCount++;
+                            showPhase();
+                        } else {
+                            const maxDigits = digitsCount - 1;
+                            renderTestResult(test, maxDigits, [
+                                { label: 'Número correcto', value: currentNumber },
+                                { label: 'Tu respuesta', value: val || '(vacío)' }
+                            ]);
+                        }
+                    });
+                }
+
+                activeCleanup = () => clearTimeout(timerId);
+                showPhase();
+            },
+
+            /* ----------------------------------------------------------------------
+               11. MEMORIA VERBAL (Español, VISTA vs NUEVA, 3 vidas)
+               ---------------------------------------------------------------------- */
+            verbal(stage, test) {
+                const WORD_BANK = [
+                    'algoritmo', 'horizonte', 'cápsula', 'relámpago', 'brújula', 'espejismo', 'lámpara',
+                    'catedral', 'volcán', 'sinfonía', 'laberinto', 'péndulo', 'cristal', 'satélite',
+                    'archipiélago', 'manuscrito', 'telescopio', 'eclipse', 'cosecha', 'muralla', 'vértice',
+                    'ancla', 'faro', 'relieve', 'océano', 'mosaico', 'pirámide', 'tormenta', 'acueducto',
+                    'pergamino', 'glaciar', 'constelación', 'engranaje', 'travesía', 'reflejo', 'bóveda',
+                    'expedición', 'mineral', 'síntesis', 'estructura', 'equilibrio', 'dimensión', 'espiral',
+                    'frecuencia', 'impulso', 'jeroglífico', 'kilómetro', 'longitud', 'magnetismo',
+                    'nebulosa', 'órbita', 'paradoja', 'química', 'resonancia', 'simetría', 'trayectoria',
+                    'universo', 'velocidad', 'yacimiento', 'zafiro', 'atmósfera', 'biodiversidad', 'catalizador',
+                    'densidad', 'ecosistema', 'fotosíntesis', 'gravedad', 'hemisferio', 'isótopo', 'latitud'
+                ];
+
+                let seen = new Set();
+                let pool = [...WORD_BANK];
+                let score = 0;
+                let lives = 3;
+                let currentWord = '';
+                let isCurrentSeen = false;
+
+                stage.innerHTML = `
+                    <div class="stage-hud">
+                        <span class="hud-pill" id="vrbScore">Puntos: 0</span>
+                        <span class="hud-pill" id="vrbLives">Vidas: ♥♥♥</span>
+                    </div>
+                    <div style="text-align: center;">
+                        <div class="verbal-display" id="vrbWord">—</div>
+                        <div style="display: flex; gap: 0.85rem; justify-content: center;">
+                            <button type="button" class="btn btn-secondary btn-lg" id="btnWordSeen">VISTA</button>
+                            <button type="button" class="btn btn-primary btn-lg" id="btnWordNew">NUEVA</button>
+                        </div>
+                    </div>
+                `;
+
+                function nextWord() {
+                    document.getElementById('vrbScore').textContent = `Puntos: ${score}`;
+                    document.getElementById('vrbLives').textContent = `Vidas: ${'♥'.repeat(lives)}${'♡'.repeat(3 - lives)}`;
+
+                    const seenArr = Array.from(seen);
+                    const pickSeen = seenArr.length > 0 && (pool.length === 0 || Math.random() < 0.44);
+
+                    if (pickSeen) {
+                        currentWord = seenArr[Math.floor(Math.random() * seenArr.length)];
+                        isCurrentSeen = true;
+                    } else {
+                        const idx = Math.floor(Math.random() * pool.length);
+                        currentWord = pool.splice(idx, 1)[0];
+                        isCurrentSeen = false;
+                    }
+                    document.getElementById('vrbWord').textContent = currentWord;
+                }
+
+                function answer(userSaysSeen) {
+                    if (userSaysSeen === isCurrentSeen) {
+                        score++;
+                        seen.add(currentWord);
+                        AudioSynth.click();
+                        nextWord();
+                    } else {
+                        lives--;
+                        seen.add(currentWord);
+                        AudioSynth.err();
+                        if (lives <= 0) {
+                            renderTestResult(test, score, [
+                                { label: 'Palabras distintas memorizadas', value: `${seen.size} palabras` }
+                            ]);
+                        } else {
+                            nextWord();
+                        }
+                    }
+                }
+
+                document.getElementById('btnWordSeen').addEventListener('click', () => answer(true));
+                document.getElementById('btnWordNew').addEventListener('click', () => answer(false));
+                nextWord();
+            },
+
+            /* ----------------------------------------------------------------------
+               12. EFECTO STROOP (30 segundos, seleccionar color de tinta)
+               ---------------------------------------------------------------------- */
+            stroop(stage, test) {
+                const COLORS = [
+                    { name: 'ROJO', hex: '#dc2626' },
+                    { name: 'AZUL', hex: '#2563eb' },
+                    { name: 'VERDE', hex: '#16a34a' },
+                    { name: 'NARANJA', hex: '#ea580c' }
+                ];
+
+                const DURATION = 30;
+                let hits = 0;
+                let errors = 0;
+                let currentInk = COLORS[0];
+                let startTime = performance.now();
+                let rafId = null;
+
+                stage.innerHTML = `
+                    <div class="stage-hud">
+                        <span class="hud-pill" id="strTime">Tiempo: 30.0s</span>
+                        <span class="hud-pill" id="strScore">Puntos netos: 0</span>
+                    </div>
+                    <div style="text-align: center; width: 100%; display: flex; flex-direction: column; align-items: center;">
+                        <p style="font-size: 0.85rem; color: var(--text-secondary);">Selecciona el <strong>COLOR DE LA TINTA</strong> (ignora la palabra)</p>
+                        <div class="stroop-word" id="strWord">ROJO</div>
+                        <div class="stroop-grid" id="strOpts">
+                            ${COLORS.map(c => `<button type="button" class="btn btn-secondary btn-lg" data-color="${c.name}">${c.name}</button>`).join('')}
+                        </div>
+                    </div>
+                `;
+
+                function nextItem() {
+                    const wordObj = COLORS[Math.floor(Math.random() * COLORS.length)];
+                    let inkObj = COLORS[Math.floor(Math.random() * COLORS.length)];
+                    if (Math.random() < 0.85 && inkObj.name === wordObj.name) {
+                        inkObj = COLORS[(COLORS.indexOf(inkObj) + 1) % COLORS.length];
+                    }
+                    currentInk = inkObj;
+                    const el = document.getElementById('strWord');
+                    el.textContent = wordObj.name;
+                    el.style.color = inkObj.hex;
+                }
+
+                function tick(now) {
+                    const elapsed = (now - startTime) / 1000;
+                    if (elapsed >= DURATION) {
+                        const net = Math.max(0, hits - errors);
+                        renderTestResult(test, net, [
+                            { label: 'Aciertos brutos', value: `${hits}` },
+                            { label: 'Errores cometidos', value: `${errors}` }
+                        ]);
+                        return;
+                    }
+                    document.getElementById('strTime').textContent = `Tiempo: ${(DURATION - elapsed).toFixed(1)}s`;
+                    rafId = requestAnimationFrame(tick);
+                }
+
+                document.getElementById('strOpts').addEventListener('click', e => {
+                    const btn = e.target.closest('button[data-color]');
+                    if (!btn) return;
+                    if (btn.dataset.color === currentInk.name) {
+                        hits++;
+                        AudioSynth.click();
+                    } else {
+                        errors++;
+                        AudioSynth.err();
+                    }
+                    const net = Math.max(0, hits - errors);
+                    document.getElementById('strScore').textContent = `Puntos netos: ${net}`;
+                    nextItem();
+                });
+
+                activeCleanup = () => cancelAnimationFrame(rafId);
+                nextItem();
+                rafId = requestAnimationFrame(tick);
+            },
+
+            /* ----------------------------------------------------------------------
+               13. PERCEPCIÓN CROMÁTICA (Cuadrícula creciente, 3 vidas)
+               ---------------------------------------------------------------------- */
+            hue(stage, test) {
+                let level = 1;
+                let lives = 3;
+                let oddIndex = 0;
+
+                stage.innerHTML = `
+                    <div class="stage-hud">
+                        <span class="hud-pill" id="hueLvl">Nivel: 1</span>
+                        <span class="hud-pill" id="hueLives">Vidas: ♥♥♥</span>
+                    </div>
+                    <div class="hue-matrix" id="hueGrid"></div>
+                `;
+
+                const grid = document.getElementById('hueGrid');
+
+                function buildLevel() {
+                    const size = level <= 2 ? 2 : (level <= 5 ? 3 : (level <= 10 ? 4 : (level <= 16 ? 5 : 6)));
+                    const total = size * size;
+                    oddIndex = Math.floor(Math.random() * total);
+
+                    const baseHue = Math.floor(Math.random() * 360);
+                    const baseSat = 62;
+                    const baseLight = 48;
+                    const deltaLight = Math.max(1.8, 17 - level * 0.72);
+                    const sign = Math.random() < 0.5 ? 1 : -1;
+
+                    document.getElementById('hueLvl').textContent = `Nivel: ${level}`;
+                    document.getElementById('hueLives').textContent = `Vidas: ${'♥'.repeat(lives)}${'♡'.repeat(3 - lives)}`;
+
+                    grid.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+                    grid.innerHTML = '';
+
+                    for (let i = 0; i < total; i++) {
+                        const cell = document.createElement('div');
+                        cell.className = 'hue-cell';
+                        cell.dataset.idx = i;
+                        const l = i === oddIndex ? baseLight + sign * deltaLight : baseLight;
+                        cell.style.backgroundColor = `hsl(${baseHue}, ${baseSat}%, ${l}%)`;
+                        grid.appendChild(cell);
+                    }
+                }
+
+                grid.addEventListener('pointerdown', e => {
+                    if (!e.isTrusted) return;
+                    const cell = e.target.closest('.hue-cell');
+                    if (!cell) return;
+                    const idx = Number(cell.dataset.idx);
+
+                    if (idx === oddIndex) {
+                        level++;
+                        AudioSynth.click();
+                        buildLevel();
+                    } else {
+                        lives--;
+                        AudioSynth.err();
+                        if (lives <= 0) {
+                            const reached = Math.max(1, level - 1);
+                            renderTestResult(test, reached, [
+                                { label: 'Nivel alcanzado', value: `Nivel ${reached}` }
+                            ]);
+                        } else {
+                            document.getElementById('hueLives').textContent = `Vidas: ${'♥'.repeat(lives)}${'♡'.repeat(3 - lives)}`;
+                        }
+                    }
+                });
+
+                buildLevel();
+            },
+
+            /* ----------------------------------------------------------------------
+               14. RELOJ INTERNO (5.000s, error absoluto en ms)
+               ---------------------------------------------------------------------- */
+            clock(stage, test) {
+                const TOTAL_ATTEMPTS = 3;
+                const TARGET_MS = 5000;
+                let attempt = 0;
+                let errors = [];
+                let running = false;
+                let startTime = 0;
+
+                stage.innerHTML = `
+                    <div class="stage-hud">
+                        <span class="hud-pill" id="clkAtt">Intento: 1 de ${TOTAL_ATTEMPTS}</span>
+                        <span class="hud-pill">Objetivo: 5.000 s</span>
+                    </div>
+                    <div style="text-align: center;">
+                        <div class="clock-readout" id="clkBox">0.000 s</div>
+                        <p id="clkHint" style="color: var(--text-secondary); margin-bottom: 1.25rem;">Pulsa Iniciar y detén el cronómetro oculto exactamente a los 5.000s.</p>
+                        <button type="button" class="btn btn-primary btn-lg" id="clkBtn">Iniciar cronómetro</button>
+                    </div>
+                `;
+
+                const box = document.getElementById('clkBox');
+                const hint = document.getElementById('clkHint');
+                const btn = document.getElementById('clkBtn');
+
+                btn.addEventListener('click', () => {
+                    if (!running) {
+                        running = true;
+                        startTime = performance.now();
+                        box.textContent = '?.??? s';
+                        hint.textContent = 'Cuenta mentalmente 5.000 segundos y pulsa Detener.';
+                        btn.textContent = 'Detener en 5.000s';
+                        AudioSynth.click();
+                    } else {
+                        running = false;
+                        const elapsed = performance.now() - startTime;
+                        const errMs = Math.abs(elapsed - TARGET_MS);
+                        errors.push(errMs);
+                        attempt++;
+                        AudioSynth.ok();
+
+                        box.textContent = `${(elapsed / 1000).toFixed(3)} s`;
+                        hint.textContent = `Desviación: ${Math.round(errMs)} ms`;
+
+                        if (attempt >= TOTAL_ATTEMPTS) {
+                            const avgErr = errors.reduce((a, b) => a + b, 0) / errors.length;
+                            setTimeout(() => {
+                                renderTestResult(test, Math.round(avgErr), [
+                                    { label: 'Desviación por intento', value: errors.map(e => `${Math.round(e)}ms`).join(' · ') }
+                                ]);
+                            }, 800);
+                        } else {
+                            document.getElementById('clkAtt').textContent = `Intento: ${attempt + 1} de ${TOTAL_ATTEMPTS}`;
+                            btn.textContent = 'Siguiente intento';
+                        }
+                    }
+                });
+            },
+
+            /* ----------------------------------------------------------------------
+               15. ROTACIÓN MENTAL 2D (10 rondas, figuras asimétricas SVG)
+               ---------------------------------------------------------------------- */
+            rotation(stage, test) {
+                const TOTAL_ROUNDS = 10;
+                const SHAPES = [
+                    '22,18 68,18 68,42 44,42 44,82 82,82 82,92 22,92',
+                    '20,20 76,20 76,38 38,38 38,56 62,56 62,72 38,72 38,88 20,88',
+                    '30,15 55,15 55,45 85,45 85,68 55,68 55,85 38,85 38,58 18,58 18,38 30,38',
+                    '18,25 75,15 75,36 42,42 42,68 82,68 72,88 18,88',
+                    '25,18 48,18 48,38 80,28 80,55 48,55 48,86 25,86',
+                    '20,18 82,18 62,44 82,44 82,84 58,84 58,60 20,60'
+                ];
+
+                let round = 0;
+                let correctCount = 0;
+
+                function makeSvg(points, angleDeg, mirrored) {
+                    const transform = mirrored
+                        ? `translate(50 50) scale(-1 1) rotate(${angleDeg}) translate(-50 -50)`
+                        : `rotate(${angleDeg} 50 50)`;
+                    return `
+                        <svg width="84" height="84" viewBox="0 0 100 100">
+                            <polygon points="${points}" fill="#111111" transform="${transform}"></polygon>
+                        </svg>
+                    `;
+                }
+
+                function renderRound() {
+                    const pts = SHAPES[round % SHAPES.length];
+                    const baseAngle = Math.floor(Math.random() * 4) * 90;
+                    const correctAngle = (baseAngle + 90 + Math.floor(Math.random() * 3) * 90) % 360;
+
+                    const options = [
+                        { angle: correctAngle, mirrored: false, isCorrect: true },
+                        { angle: (baseAngle + 45) % 360, mirrored: true, isCorrect: false },
+                        { angle: (baseAngle + 135) % 360, mirrored: true, isCorrect: false },
+                        { angle: (baseAngle + 225) % 360, mirrored: true, isCorrect: false }
+                    ];
+
+                    for (let i = options.length - 1; i > 0; i--) {
+                        const j = Math.floor(Math.random() * (i + 1));
+                        [options[i], options[j]] = [options[j], options[i]];
+                    }
+
+                    stage.innerHTML = `
+                        <div class="stage-hud">
+                            <span class="hud-pill">Ejercicio: ${round + 1} de ${TOTAL_ROUNDS}</span>
+                            <span class="hud-pill">Aciertos: ${correctCount}</span>
+                        </div>
+                        <div style="text-align: center; width: 100%; display: flex; flex-direction: column; align-items: center;">
+                            <div class="rot-model">
+                                <span style="font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 0.25rem;">Modelo</span>
+                                ${makeSvg(pts, baseAngle, false)}
+                            </div>
+                            <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.85rem;">Elige la única figura rotada (las otras 3 están invertidas en espejo)</p>
+                            <div class="rot-options" id="rotOpts">
+                                ${options.map(op => `
+                                    <button type="button" class="rot-btn" data-ok="${op.isCorrect ? '1' : '0'}">
+                                        ${makeSvg(pts, op.angle, op.mirrored)}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+
+                    document.getElementById('rotOpts').addEventListener('click', e => {
+                        const btn = e.target.closest('.rot-btn');
+                        if (!btn) return;
+                        if (btn.dataset.ok === '1') {
+                            correctCount++;
+                            AudioSynth.ok();
+                        } else {
+                            AudioSynth.err();
+                        }
+                        round++;
+                        if (round >= TOTAL_ROUNDS) {
+                            renderTestResult(test, correctCount, [
+                                { label: 'Precisión espacial', value: `${Math.round((correctCount / TOTAL_ROUNDS) * 100)}%` }
+                            ]);
+                        } else {
+                            renderRound();
+                        }
+                    });
+                }
+
+                renderRound();
+            },
+
+            /* ----------------------------------------------------------------------
+               16. LECTURA VELOZ RSVP (Velocidad creciente + pregunta de comprensión)
+               ---------------------------------------------------------------------- */
+            rsvp(stage, test) {
+                const PASSAGES = [
+                    {
+                        text: 'Los océanos cubren más del setenta por ciento de la superficie terrestre y regulan el clima global absorbiendo gran parte del calor solar y el dióxido de carbono atmosférico. Gracias al fitoplancton marino producen además más de la mitad del oxígeno que respiramos cada día.',
+                        question: '¿Qué organismo marino produce más de la mitad del oxígeno que respiramos?',
+                        opts: ['El fitoplancton marino', 'El coral abisal', 'Las algas pardas gigantes'],
+                        ans: 0
+                    },
+                    {
+                        text: 'La corteza prefrontal del cerebro humano coordina las funciones ejecutivas como la planificación, el control de impulsos y la memoria de trabajo. Esta región continúa madurando durante toda la adolescencia hasta completar su desarrollo alrededor de los veinticinco años.',
+                        question: '¿Hasta qué edad aproximada continúa madurando la corteza prefrontal?',
+                        opts: ['Hasta los 14 años', 'Alrededor de los 25 años', 'Hasta los 45 años'],
+                        ans: 1
+                    }
+                ];
+
+                let selectedWpm = 300;
+                let timerId = null;
+
+                stage.innerHTML = `
+                    <div class="intro-panel">
+                        <h4>Configura la velocidad objetivo (PPM)</h4>
+                        <p>Leerás un párrafo palabra a palabra con aceleración progresiva y responderás una pregunta final de comprensión para validar tu marca.</p>
+                        <div style="margin: 1.25rem 0;">
+                            <div style="font-family: var(--font-mono); font-size: 1.45rem; font-weight: 800; margin-bottom: 0.5rem;" id="wpmLabel">300 PPM</div>
+                            <input type="range" id="wpmSlider" min="220" max="420" step="20" value="300" style="width: 100%; max-width: 320px; accent-color: #111111;">
+                            <div style="display: flex; justify-content: space-between; max-width: 320px; margin: 0.25rem auto 0; font-size: 0.75rem; color: var(--text-muted);">
+                                <span>220 PPM</span>
+                                <span>320 PPM</span>
+                                <span>420 PPM</span>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-primary btn-lg" id="btnStartRsvp">Iniciar lectura</button>
+                    </div>
+                `;
+
+                const slider = document.getElementById('wpmSlider');
+                slider.addEventListener('input', () => {
+                    selectedWpm = Number(slider.value);
+                    document.getElementById('wpmLabel').textContent = `${selectedWpm} PPM`;
+                });
+
+                document.getElementById('btnStartRsvp').addEventListener('click', () => {
+                    AudioSynth.click();
+                    const passage = PASSAGES[Math.floor(Math.random() * PASSAGES.length)];
+                    const words = passage.text.split(/\s+/);
+                    let idx = 0;
+
+                    stage.innerHTML = `
+                        <div class="stage-hud">
+                            <span class="hud-pill" id="rsvpLiveWpm">Velocidad: ${Math.round(selectedWpm * 0.85)} PPM</span>
+                            <span class="hud-pill" id="rsvpProg">Palabra 1 / ${words.length}</span>
+                        </div>
+                        <div class="rsvp-box" id="rsvpWordBox">${words[0]}</div>
+                    `;
+
+                    function scheduleNext() {
+                        const progress = idx / words.length;
+                        // Acelera suavemente del 85% al 115% alrededor de selectedWpm (media = selectedWpm)
+                        const currentWpm = Math.round(selectedWpm * (0.85 + progress * 0.30));
+                        const intervalMs = Math.round(60000 / currentWpm);
+
+                        timerId = setTimeout(() => {
+                            idx++;
+                            if (idx >= words.length) {
+                                askComprehension(passage);
+                            } else {
+                                document.getElementById('rsvpWordBox').textContent = words[idx];
+                                document.getElementById('rsvpProg').textContent = `Palabra ${idx + 1} / ${words.length}`;
+                                document.getElementById('rsvpLiveWpm').textContent = `Velocidad: ${currentWpm} PPM`;
+                                scheduleNext();
+                            }
+                        }, intervalMs);
+                    }
+
+                    scheduleNext();
+                });
+
+                function askComprehension(passage) {
+                    stage.innerHTML = `
+                        <div class="stage-hud">
+                            <span class="hud-pill">Verificación de lectura</span>
+                            <span class="hud-pill">Velocidad media: ${selectedWpm} PPM</span>
+                        </div>
+                        <div style="text-align: center; width: 100%; display: flex; flex-direction: column; align-items: center;">
+                            <h4 style="font-size: 1.15rem; max-width: 500px;">${passage.question}</h4>
+                            <div class="rsvp-choices" id="rsvpChoices">
+                                ${passage.opts.map((opt, i) => `<button type="button" class="btn btn-secondary btn-lg" data-opt="${i}" style="justify-content: flex-start; text-align: left;">${opt}</button>`).join('')}
+                            </div>
+                        </div>
+                    `;
+
+                    document.getElementById('rsvpChoices').addEventListener('click', e => {
+                        const btn = e.target.closest('button[data-opt]');
+                        if (!btn) return;
+                        const isOk = Number(btn.dataset.opt) === passage.ans;
+                        const validatedWpm = isOk ? selectedWpm : 0;
+                        renderTestResult(test, validatedWpm, [
+                            { label: 'Velocidad media de lectura', value: `${selectedWpm} PPM` },
+                            { label: 'Comprensión lectora', value: isOk ? 'Correcta (Velocidad validada)' : 'Incorrecta (No validada)' }
+                        ]);
+                    });
+                }
+
+                activeCleanup = () => clearTimeout(timerId);
+            }
+        };
+
+        /* ==========================================================================
+           9. IMPORTACIÓN Y EXPORTACIÓN DE PROGRESO (.JSON)
+           ========================================================================== */
+        function showToast(message, duration = 4200) {
+            const toast = document.getElementById('toastBox');
+            toast.textContent = message;
+            toast.classList.add('show');
+            clearTimeout(toast._t);
+            toast._t = setTimeout(() => toast.classList.remove('show'), duration);
+        }
+
+        function repairUtf8String(str) {
+            if (typeof str !== 'string') return '';
+            let s = str;
+            try {
+                if (/Ã[\x80-\xBF]|Â[\x80-\xBF]/.test(s)) {
+                    s = decodeURIComponent(escape(s));
+                }
+            } catch (e) {}
+            return s
+                .replace(/Ã¡/g, 'á').replace(/Ã©/g, 'é').replace(/Ã­/g, 'í')
+                .replace(/Ã³/g, 'ó').replace(/Ãº/g, 'ú').replace(/Ã±/g, 'ñ')
+                .replace(/Ã/g, 'Á').replace(/Ã‰/g, 'É').replace(/Ã/g, 'Í')
+                .replace(/Ã“/g, 'Ó').replace(/Ãš/g, 'Ú').replace(/Ã‘/g, 'Ñ')
+                .replace(/Âº/g, 'º').replace(/Âª/g, 'ª');
+        }
+
+        function importProgressFromJSON(rawText, fileName) {
+            let parsed;
+            try {
+                parsed = JSON.parse(rawText);
+            } catch (e) {
+                AudioSynth.err();
+                showToast('Error: El archivo seleccionado no tiene un formato JSON válido.');
+                return;
+            }
+
+            if (!parsed || typeof parsed !== 'object' || !parsed.scores) {
+                AudioSynth.err();
+                showToast('Error: Este archivo JSON no corresponde a Cognitive Arena.');
+                return;
+            }
+
+            const rawStudent = repairUtf8String(parsed.studentName || parsed.alumno || '').trim();
+            if (rawStudent) {
+                appState.studentName = rawStudent.slice(0, 40);
+            }
+
+            const rawCourse = repairUtf8String(parsed.course || parsed.cursoEvaluado || '').toLowerCase().replace(/\s+/g, '');
+            if (rawCourse === '1eso' || rawCourse.includes('1ºeso') || rawCourse.includes('1eso')) {
+                appState.course = '1eso';
+            } else if (rawCourse === '4eso' || rawCourse.includes('4ºeso') || rawCourse.includes('4eso')) {
+                appState.course = '4eso';
+            } else if (rawCourse === 'free' || rawCourse.includes('libre')) {
+                appState.course = 'free';
+            }
+
+            const restoredScores = {};
+            let restoredCount = 0;
+            const incomingScores = parsed.scores || {};
+
+            TESTS.forEach(t => {
+                const entry = incomingScores[t.id];
+                if (entry && typeof entry === 'object') {
+                    const hasValidBest = entry.best !== null && entry.best !== undefined && !isNaN(Number(entry.best));
+                    const bestVal = hasValidBest ? Number(entry.best) : null;
+                    const attemptsVal = Math.max(0, parseInt(entry.attempts, 10) || (hasValidBest ? 1 : 0));
+
+                    if (hasValidBest || attemptsVal > 0) {
+                        restoredScores[t.id] = { best: bestVal, attempts: attemptsVal };
+                        if (hasValidBest) restoredCount++;
+                    }
+                }
+            });
+
+            appState.scores = restoredScores;
+            studentNameInput.value = appState.studentName;
+            courseSelect.value = appState.course;
+            saveState();
+            renderDashboard();
+
+            AudioSynth.ok();
+            const labelName = appState.studentName || fileName.replace(/\.json$/i, '');
+            showToast(`Progreso de "${labelName}" restaurado (${restoredCount}/16 pruebas). ¡Puedes continuar!`);
+        }
+
+        function sanitizeFilePart(str) {
+            return String(str || 'Alumno')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .trim()
+                .replace(/\s+/g, '_')
+                .replace(/[^a-zA-Z0-9_-]/g, '') || 'Alumno';
+        }
+
+        function buildExportJSON(studentNameOverride) {
+            const finalName = (studentNameOverride || appState.studentName || '').trim() || 'Alumno';
+            const course = appState.course;
+            const { completedCount, passedCount, globalIndex } = computeSummary();
+            const timestamp = new Date().toISOString();
+
+            const scores = {};
+
+            TESTS.forEach(t => {
+                const entry = appState.scores[t.id];
+                const hasBest = entry && entry.best !== null && entry.best !== undefined;
+                const bestVal = hasBest ? entry.best : null;
+                const attempts = entry ? (entry.attempts || 0) : 0;
+                const normalized = hasBest ? t.norm(bestVal) : 0;
+                const passed = hasBest ? isTestPassed(t, bestVal, course) : false;
+                const minTarget = course === 'free' ? null : t.min[course];
+
+                scores[t.id] = {
+                    name: t.name,
+                    block: t.block,
+                    best: bestVal,
+                    unit: t.unit,
+                    normalized,
+                    passed,
+                    minTarget,
+                    attempts
+                };
+            });
+
+            return {
+                studentName: finalName,
+                course,
+                timestamp,
+                globalIndex,
+                passedCount: course === 'free' ? completedCount : passedCount,
+                totalTests: 16,
+                scores
+            };
+        }
+
+        function downloadStudentJsonFile(studentNameOverride) {
+            const finalName = (studentNameOverride || appState.studentName || '').trim() || 'Alumno';
+            const payload = buildExportJSON(finalName);
+            const jsonString = JSON.stringify(payload, null, 2);
+
+            const coursePart = appState.course === '1eso' ? '1ESO' : (appState.course === '4eso' ? '4ESO' : 'LIBRE');
+            const namePart = sanitizeFilePart(finalName);
+            const filename = `cognitive_arena_${coursePart}_${namePart}.json`;
+
+            const blob = new Blob([jsonString], { type: 'application/json;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            AudioSynth.ok();
+            showToast(`Archivo "${filename}" descargado. Súbelo ahora a Aules.`);
+        }
+
+        /* ==========================================================================
+           10. EVENTOS DE BARRA SUPERIOR, FILTROS Y MODALES
+           ========================================================================== */
+        const studentNameInput = document.getElementById('studentNameInput');
+        const courseSelect = document.getElementById('courseSelect');
+        const nameModalBackdrop = document.getElementById('nameModalBackdrop');
+        const modalNameInput = document.getElementById('modalNameInput');
+        const resetModalBackdrop = document.getElementById('resetModalBackdrop');
+
+        studentNameInput.addEventListener('input', () => {
+            appState.studentName = studentNameInput.value;
+            saveState();
+        });
+
+        courseSelect.addEventListener('change', () => {
+            appState.course = courseSelect.value;
+            saveState();
+            AudioSynth.click();
+            renderDashboard();
+        });
+
+        // Filtros por bloque
+        document.querySelectorAll('#blockFilterPills .filter-pill').forEach(pill => {
+            pill.addEventListener('click', () => {
+                document.querySelectorAll('#blockFilterPills .filter-pill').forEach(p => p.classList.remove('active'));
+                pill.classList.add('active');
+                activeBlockFilter = pill.dataset.block;
+                AudioSynth.click();
+                renderDashboard();
+            });
+        });
+
+        // Exportar JSON directo
+        document.getElementById('btnDirectExport').addEventListener('click', () => {
+            AudioSynth.click();
+            const currentName = studentNameInput.value.trim();
+            if (!currentName) {
+                modalNameInput.value = '';
+                nameModalBackdrop.classList.add('open');
+                setTimeout(() => modalNameInput.focus(), 40);
+            } else {
+                appState.studentName = currentName;
+                saveState();
+                downloadStudentJsonFile(currentName);
+            }
+        });
+
+        // Cargar Progreso
+        const importJsonInput = document.getElementById('importJsonInput');
+        document.getElementById('btnImportProgress').addEventListener('click', () => {
+            AudioSynth.click();
+            importJsonInput.click();
+        });
+
+        importJsonInput.addEventListener('change', e => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                importProgressFromJSON(ev.target.result, file.name);
+                importJsonInput.value = '';
+            };
+            reader.onerror = () => {
+                AudioSynth.err();
+                showToast('No se pudo leer el archivo seleccionado.');
+                importJsonInput.value = '';
+            };
+            reader.readAsText(file, 'UTF-8');
+        });
+
+        // Modal Nombre
+        document.getElementById('btnConfirmNameDownload').addEventListener('click', () => {
+            const val = modalNameInput.value.trim() || 'Alumno';
+            appState.studentName = val;
+            studentNameInput.value = val;
+            saveState();
+            nameModalBackdrop.classList.remove('open');
+            downloadStudentJsonFile(val);
+        });
+
+        modalNameInput.addEventListener('keydown', e => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                document.getElementById('btnConfirmNameDownload').click();
+            }
+        });
+
+        document.getElementById('btnUseDefaultAlumno').addEventListener('click', () => {
+            nameModalBackdrop.classList.remove('open');
+            downloadStudentJsonFile('Alumno');
+        });
+
+        document.getElementById('btnCloseNameModal').addEventListener('click', () => {
+            nameModalBackdrop.classList.remove('open');
+        });
+
+        // Modal Reiniciar
+        document.getElementById('btnResetAll').addEventListener('click', () => {
+            AudioSynth.click();
+            resetModalBackdrop.classList.add('open');
+        });
+
+        document.getElementById('btnCloseResetModal').addEventListener('click', () => resetModalBackdrop.classList.remove('open'));
+        document.getElementById('btnCancelReset').addEventListener('click', () => resetModalBackdrop.classList.remove('open'));
+        document.getElementById('btnConfirmReset').addEventListener('click', () => {
+            appState.scores = {};
+            saveState();
+            resetModalBackdrop.classList.remove('open');
+            AudioSynth.err();
+            renderDashboard();
+            showToast('Progreso reiniciado.');
+        });
+
+        // Cierre Modal de Juego
+        document.getElementById('btnCloseGameModal').addEventListener('click', () => {
+            AudioSynth.click();
+            closeTestModal();
+        });
+
+        gameModalBackdrop.addEventListener('click', e => {
+            if (e.target === gameModalBackdrop) closeTestModal();
+        });
+
+        // Inicialización
+        loadState();
+        renderDashboard();
+    })();
+    </script>
+
+</body></html>
